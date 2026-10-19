@@ -114,7 +114,8 @@ while True:
 ## Drawing straight onto a DVI screen
 
 On a DVI board (Fruit Jam) a `Canvas` can draw directly into the `picodvi.Framebuffer` the screen
-is showing — no `Scene`, no copy, no refresh call:
+is showing — no `Scene`, no copy, no refresh call. [Raw graphics](/concepts/raw-graphics/) takes this
+further: images from files, your own fonts, off-screen buffers and animation.
 
 ```python
 import board, displayio, picodvi, terminalio

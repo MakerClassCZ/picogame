@@ -114,7 +114,8 @@ while True:
 ## Kreslení přímo na DVI obrazovku
 
 Na DVI desce (Fruit Jam) může `Canvas` kreslit přímo do `picodvi.Framebuffer`, který obrazovka
-zobrazuje — bez `Scene`, bez kopírování a bez volání refresh:
+zobrazuje — bez `Scene`, bez kopírování a bez volání refresh. Na [Kreslení napřímo](/cs/concepts/raw-graphics/)
+najdeš víc: obrázky ze souborů, vlastní fonty, buffery mimo obrazovku a animaci.
 
 ```python
 import board, displayio, picodvi, terminalio
