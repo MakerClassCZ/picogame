@@ -364,6 +364,19 @@ seeds offline** and reject failures before shipping.
 
 ## 7. Visual techniques
 
+**Effects: write them as code, judge them as motion, pick from variants.** A pixel-art effect on
+this engine is procedural by necessity — a sprite-sheet explosion is RAM the RP2040 does not have,
+while `Particles`, a `StripDraw` band, a palette cycle or a `Tween` cost ~0 — and that makes code
+the right clay for it. Write **5–10 small variants** of one effect as self-contained scripts (same
+trigger, different motion: easing, count, spread, duration, colour ramp); render each the same way
+(`sim/run.py variant.py --frames 60 --shots 6` gives a strip of frames; the dev tree's
+`picogame-web/tools/gen_gif.py` a short clip); lay them side by side, pick a direction, then refine
+THAT one in small rounds. The eye is the judge, not the first draft — ask "does the timing feel
+right, what would balance it, how could the motion be more pleasing"; a shippable v1 is where the
+work starts. Take references from games and film for the motion, never the implementation (shader
+VFX libraries are web-engine material: the motion carries over, the shader does not). The chosen
+variant's constants go to named values at the top of the file (SKILL.md §1.3).
+
 **Palette cycling / animation (animated water/lava/portals, ~0 art).** Rotate a run of palette
 entries each frame so pixels painted with those indices "flow" — O(palette-size), zero pixel data
 touched. *picogame:* `picogame_palette.cycle(palette, lo, hi, step)`; reserve e.g. indices 8–11 for
