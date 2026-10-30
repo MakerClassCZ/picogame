@@ -42,14 +42,14 @@ C_MODULE = {
 }
 C_CLASS = {
     "Sprite": {"anchor", "angle", "bitmap", "data", "dither", "flash", "flip_x", "flip_y",
-               "frame", "fx", "fy", "move", "near", "overlaps", "scale", "shadow", "tint",
+               "frame", "fx", "fy", "move", "near", "overlaps", "scale", "shadow", "tint", "add",
                "touch", "transpose", "visible", "x", "y"},
     "Bitmap": {"format", "frames", "height", "palette", "stride", "transparent", "width"},
     "Tilemap": {"cols", "fill", "get_tile", "move", "rows", "set_tile", "x", "y"},
     "Canvas": {"blit", "circle", "clear", "ellipse", "fill_circle", "fill_ellipse", "fill_rect",
                "fill_round_rect", "fill_triangle", "fill_triangles", "frame3d", "height", "line",
-               "mode7", "move", "pixel", "rect", "ring", "road", "text", "triangle", "vspans",
-               "width", "x", "y"},
+               "lines", "mode7", "move", "pixel", "points", "rect", "ring", "road", "text", "triangle",
+               "vspans", "width", "x", "y"},
     "StripDraw": {"always_dirty", "height", "invalidate", "width", "x", "y"},
     "Particles": {"clear", "emit", "tick"},
     "Triangles": {"count"},

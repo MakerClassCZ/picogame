@@ -48,7 +48,7 @@ Design **inside this envelope** (details + costs in `references/engine-capabilit
 
 **You get:** a retained **Scene** with automatic dirty-rect redraw (mutate objects, call
 `scene.refresh()`); **Sprites** (move, flip, multi-frame animation, runtime `scale`/`angle`/90°
-`transpose`, and cheap blit effects `flash`/`tint`/`dither`/`shadow`); **Tilemaps** (big grids/boards,
+`transpose`, and cheap blit effects `flash`/`tint`/`dither`/`shadow`/`add`); **Tilemaps** (big grids/boards,
 cheap); a **moving camera** (`set_view`) over a world bigger than the screen + fixed HUD layers;
 **Canvas** (a retained shape/panel surface), **StripDraw** (0-RAM drawing straight into the frame:
 full-screen animated effects (road, gradient sky, pseudo-3D) AND text/HUD/panels with no buffer —
@@ -140,7 +140,7 @@ say what each touch expresses; the numbers are starting ranges:
 6. **Easing/tween** — UI and pickups ease in (`picogame_fx.Tween`, ~0.15–0.35 per frame), don't snap.
 7. **Number pop-ups**, screen flash (1–3 frames white) for big moments.
 Don't over-shake or juice gameplay-critical readability away. `picogame_fx` (Shake/Fade/Tween/Camera)
-+ the native blit effects (`flash`/`tint`/`dither`/`shadow`) cover most of this for ~free.
++ the native blit effects (`flash`/`tint`/`dither`/`shadow`/`add`) cover most of this for ~free.
 **Juice is transient, never a new resting state** `[TASTE]`: every touch returns to rest within
 ~0.3 s (shake decays, the tint clears, the scale settles); a screen left shaking, tinted or zoomed
 reads as a bug, not as feedback.

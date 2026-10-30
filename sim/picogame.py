@@ -124,7 +124,18 @@ def _mul565(a, b):
     return ((o >> 8) | (o << 8)) & 0xFFFF
 
 
-def _fxput(fb, i, v, x, y, shadow, flash, dither, tint=None):
+def _add565(a, b):
+    # add two wire-order RGB565 pixels per channel, saturating (ADD: light), mirrors picogame_add565
+    ca = ((a >> 8) | (a << 8)) & 0xFFFF
+    cb = ((b >> 8) | (b << 8)) & 0xFFFF
+    r = min(0x1F, ((ca >> 11) & 0x1F) + ((cb >> 11) & 0x1F))
+    g = min(0x3F, ((ca >> 5) & 0x3F) + ((cb >> 5) & 0x3F))
+    bl = min(0x1F, (ca & 0x1F) + (cb & 0x1F))
+    o = (r << 11) | (g << 5) | bl
+    return ((o >> 8) | (o << 8)) & 0xFFFF
+
+
+def _fxput(fb, i, v, x, y, shadow, flash, dither, tint=None, add=None):
     # per-pixel effect, mirrors picogame_fx_put in the C engine (one effect at a time)
     if dither and _BAYER4[y & 3][x & 3] < dither:
         return                      # pixel skipped -> background shows through (translucency)
@@ -132,6 +143,8 @@ def _fxput(fb, i, v, x, y, shadow, flash, dither, tint=None):
         fb[i] = flash
     elif tint:
         fb[i] = _mul565(v, tint)
+    elif add:                       # light: the sprite (times its colour) added to what is under it
+        fb[i] = _add565(fb[i], v if add == 0xFFFF else _mul565(v, add))
     elif shadow:
         fb[i] = _scale_wire(fb[i], 1, 2)
     else:
@@ -144,7 +157,7 @@ _FAST_BLIT = True
 
 
 def _blit(bm, dx0, dy0, frame, flip_x, flip_y, clip, scale=1.0, shadow=False, flash=None,
-          dither=0, tint=None, transpose=False):
+          dither=0, tint=None, transpose=False, add=None):
     if bm is None:
         return
     sw, sh = bm.width, bm.height
@@ -174,7 +187,7 @@ def _blit(bm, dx0, dy0, frame, flip_x, flip_y, clip, scale=1.0, shadow=False, fl
                 sv = sh - 1 - lx if flip_y else lx
                 v = _src_pixel_row(bm, sv * bm.stride + fcol, su0)
                 if v is not None:
-                    _fxput(fb, y * _W + x, v, x, y, shadow, flash, dither, tint)
+                    _fxput(fb, y * _W + x, v, x, y, shadow, flash, dither, tint, add)
         return
     # destination extent grows with scale; each dest pixel maps back to a source
     # pixel by nearest-neighbour (same technique as PicoLibSDK DrawImgMat, but
@@ -199,7 +212,7 @@ def _blit(bm, dx0, dy0, frame, flip_x, flip_y, clip, scale=1.0, shadow=False, fl
     # what makes a sim frame expensive. Same reads, same writes, same ValueError - just inlined.
     # Deliberately NOT a cache: nothing here can go stale, so a mutated bitmap needs no invalidation.
     if (_FAST_BLIT and scale_q == 256 and not flip_x and not flip_y and not shadow and not flash
-            and not dither and tint is None and bm.format == PAL8):
+            and not dither and tint is None and add is None and bm.format == PAL8):
         data = bm._data
         pal = bm.palette
         npal = len(pal)
@@ -236,7 +249,7 @@ def _blit(bm, dx0, dy0, frame, flip_x, flip_y, clip, scale=1.0, shadow=False, fl
                 sx = sw - 1 - sx
             v = _src_pixel_row(bm, srow, sx)
             if v is not None:
-                _fxput(fb, drow + x, v, x, y, shadow, flash, dither, tint)
+                _fxput(fb, drow + x, v, x, y, shadow, flash, dither, tint, add)
 
 
 def _src_pixel_row(bm, srow, sx):
@@ -274,7 +287,7 @@ class Sprite:
         self.angle = 0.0          # rotation in degrees (about the anchor); 0 = fast path
         # blit effect: ONE shared slot (device parity). shadow/flash/dither/tint are
         # properties below - setting one clears the others (last-set-wins).
-        self._fx_mode = None      # None | "shadow" | "flash" | "dither" | "tint"
+        self._fx_mode = None      # None | "shadow" | "flash" | "dither" | "tint" | "add"
         self._fx_val = None
         self.transpose = False    # swap x/y -> cheap 90deg (with flips = all 8 orientations)
         self.data = None
@@ -361,6 +374,15 @@ class Sprite:
     @tint.setter
     def tint(self, v):
         self._set_fx("tint", v)
+
+    @property
+    def add(self):
+        # add: opaque pixels times this colour ADDED to what is under them (light); 0 when off
+        return self._fx_val if self._fx_mode == "add" else 0
+
+    @add.setter
+    def add(self, v):
+        self._set_fx("add", v)
 
     @property
     def anchor(self):
@@ -460,7 +482,7 @@ class Sprite:
         return dx * dx + dy * dy < r * r
 
 
-def _blit_affine(bm, frame, flip_x, flip_y, clip, px, py, pivx, pivy, scale, ang_deg, shadow=False, flash=None, dither=0, tint=None):
+def _blit_affine(bm, frame, flip_x, flip_y, clip, px, py, pivx, pivy, scale, ang_deg, shadow=False, flash=None, dither=0, tint=None, add=None):
     """Rotated+scaled blit (nearest-neighbour, inverse-mapped) -- the affine path,
     mirroring PicoLibSDK DrawImgMat. (px,py)=screen pos the anchor maps to;
     (pivx,pivy)=that anchor in SOURCE pixels; rotation is about it."""
@@ -495,7 +517,7 @@ def _blit_affine(bm, frame, flip_x, flip_y, clip, px, py, pivx, pivy, scale, ang
                 sy = sh - 1 - iv if flip_y else iv
                 val = _src_pixel_row(bm, sy * bm.stride + fcol, sx)
                 if val is not None:
-                    _fxput(fb, Y * _W + X, val, X, Y, shadow, flash, dither, tint)
+                    _fxput(fb, Y * _W + X, val, X, Y, shadow, flash, dither, tint, add)
 
 
 def _draw_sprite(s, vx, vy, clip):
@@ -504,13 +526,13 @@ def _draw_sprite(s, vx, vy, clip):
     if s.angle == 0:                     # axis-aligned fast path (scale only)
         tx, ty = s._topleft()
         _blit(s.bitmap, tx + vx, ty + vy, s.frame, s.flip_x, s.flip_y, clip, s.scale,
-              s.shadow, s.flash, s.dither, s.tint, s.transpose)
+              s.shadow, s.flash, s.dither, s.tint, s.transpose, s.add)
     else:                                # full affine (rotation about the anchor)
         w = s.bitmap.width if s.bitmap else 0
         h = s.bitmap.height if s.bitmap else 0
         _blit_affine(s.bitmap, s.frame, s.flip_x, s.flip_y, clip,
                      s.x + vx, s.y + vy, s._anchor_x * w, s._anchor_y * h, s.scale, s.angle,
-                     s.shadow, s.flash, s.dither, s.tint)
+                     s.shadow, s.flash, s.dither, s.tint, s.add)
 
 
 class Tilemap:
@@ -610,7 +632,7 @@ class Particles:
         self._life0 = []
         self._color = []
 
-    def emit(self, x, y, count, speed=1, life=30, color=0xFFFF):
+    def emit(self, x, y, count, speed=1, life=30, color=0xFFFF, /):   # positional-only like the C binding
         if count < 0:
             raise ValueError("count must be >= 0")
         if speed < 0:
@@ -955,6 +977,64 @@ class Canvas:
             data = self._data
             for x in range(base + xs, base + xe + 1):
                 data[x] = color
+
+    def points(self, xy, colors, n, size=1, x_off=0, y_off=0, stride=2):
+        # Sim of the native batch plot: point i at (xy[i*stride], xy[i*stride+1]) in colors[i]
+        # (or all in `colors` when it is an int); size 1 = a pixel, 2 = a plus, 3+ = a square.
+        if stride < 2:
+            raise ValueError("stride")
+        w, h = self._w, self._h
+        single = colors if isinstance(colors, int) else None
+        if single is None:
+            n = min(n, len(colors))
+        n = min(n, (len(xy) - 1) // stride + 1 if len(xy) >= 2 else 0)
+        lo = -1 if size == 2 else -(size // 2)
+        hi = 1 if size == 2 else lo + size - 1
+        for i in range(n):
+            x = xy[i * stride] + x_off
+            y = xy[i * stride + 1] + y_off
+            if x + hi < 0 or x + lo >= w or y + hi < 0 or y + lo >= h:
+                continue
+            c = single if single is not None else colors[i]
+            if size <= 1:
+                self._data[y * w + x] = c
+            elif size == 2:
+                for dx, dy in ((0, 0), (-1, 0), (1, 0), (0, -1), (0, 1)):
+                    self.pixel(x + dx, y + dy, c)
+            else:
+                for dy in range(lo, hi + 1):
+                    for dx in range(lo, hi + 1):
+                        self.pixel(x + dx, y + dy, c)
+
+    def lines(self, xy, idx, color, n, x_off=0, y_off=0):
+        # Sim of the native batch line: int16 point pairs; segment i joins idx[2i] and idx[2i+1],
+        # or points i and i+1 (a polyline) when idx is None. Wholly-off segments are skipped.
+        w, h = self._w, self._h
+        npts = len(xy) // 2
+        if idx is not None:
+            n = min(n, len(idx) // 2)
+            for i in range(2 * n):
+                if idx[i] >= npts:
+                    raise IndexError("index out of range")
+        else:
+            n = min(n, npts - 1)
+        for i in range(n):
+            a = idx[2 * i] if idx is not None else i
+            b = idx[2 * i + 1] if idx is not None else i + 1
+            x0 = xy[2 * a] + x_off
+            y0 = xy[2 * a + 1] + y_off
+            x1 = xy[2 * b] + x_off
+            y1 = xy[2 * b + 1] + y_off
+            if (x0 < 0 and x1 < 0) or (x0 >= w and x1 >= w) or (y0 < 0 and y1 < 0) or (y0 >= h and y1 >= h):
+                continue
+            self.line(x0, y0, x1, y1, color)
+
+    def __buffer__(self, flags):
+        # The buffer protocol of the device Canvas: its pixels as 16-bit units. Only a
+        # buffer-backed sim canvas (buffer= bytearray/memoryview) can hand out real memory.
+        if not isinstance(self._data, _U16Buf):
+            raise TypeError("this sim Canvas has no shared buffer; create it with buffer=")
+        return memoryview(self._data.ba).cast("H")
 
     def vspans(self, x0s, x1s, tops, bots, colors, n, x_off=0, y_off=0):
         # Sim of the native Canvas.vspans batch fill (C loops over fill_rect in ONE Python/C

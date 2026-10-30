@@ -23,7 +23,7 @@ Colors are **always** wire-order RGB565 built with `pg.rgb565(r, g, b)` — neve
 ## 1. Mental model in 6 lines
 
 1. **Retained `Scene` + dirty-rect:** build the scene once, then each frame *mutate* objects (`spr.x = …`) and call `scene.refresh()`; it diffs vs. last frame and repaints **only the changed regions** (up to 6 disjoint dirty rects) over SPI (nothing changed → nothing sent).
-2. **Sprites** are positioned instances of a **Bitmap** (an atlas of equal-size frames; PAL8 1 B/px or RGB565 2 B/px); they carry `x/y` (24.8 fixed-point), `fx/fy` (sub-pixel float), `frame`, `flip_*`, `transpose` (90° diagonal mirror), `scale`, `angle`, `anchor`, `shadow`/`flash`/`tint`/`dither` (blit effects), and a free `data` payload.
+2. **Sprites** are positioned instances of a **Bitmap** (an atlas of equal-size frames; PAL8 1 B/px or RGB565 2 B/px); they carry `x/y` (24.8 fixed-point), `fx/fy` (sub-pixel float), `frame`, `flip_*`, `transpose` (90° diagonal mirror), `scale`, `angle`, `anchor`, `shadow`/`flash`/`tint`/`dither`/`add` (blit effects), and a free `data` payload.
 3. **Tilemaps** are grids of tile indices into a tileset Bitmap — the cheap way to fill big/scrolling areas (1 byte/cell vs 2 bytes/pixel); only changed cells repaint.
 4. **The loop:** `btn.poll()` → update game state → `scene.refresh()` → `clock.tick()` (frame-rate-independent motion via `dt`).
 5. **Camera** is `scene.set_view(ox, oy)` (screen position of the scene origin); follow the player + clamp to world edges. Scrolling repaints the whole screen; `fixed=True` layers (HUD) ignore the camera.
@@ -245,12 +245,13 @@ frames** (`shapes.poly_frames` or art) for many or always-rotating sprites and j
 For a **crisp quarter-turn** (no shimmer, stays on the fast blit path) use `transpose` + a flip instead
 of `angle`: 90° CW = `transpose + flip_y`, 270° CW = `transpose + flip_x` (the footprint swaps w/h).
 
-**Per-sprite blit effects** (cheap juice, no extra bitmaps; one at a time — a TRUTHY write wins and clears the other three, a FALSY write clears only ITS OWN effect, so turn off the one you turned on: `spr.dither = 0` leaves an active `flash` painting):
+**Per-sprite blit effects** (cheap juice, no extra bitmaps; one at a time — a TRUTHY write wins and clears the other four, a FALSY write clears only ITS OWN effect, so turn off the one you turned on: `spr.dither = 0` leaves an active `flash` painting):
 ```python
 spr.shadow = True                 # opaque pixels darken the destination (drop shadow / dim)
 spr.flash  = pg.rgb565(255,255,255)  # opaque pixels drawn SOLID in this colour -> hit-flash (flat); 0/False = off
 spr.tint   = pg.rgb565(255,160,60)   # MULTIPLY the sprite by this colour (keeps shading); 0/False = off
 spr.dither = 8                    # Bayer translucency 0..16 (8 ~= 50% see-through); ghosts/fog/fade
+spr.add    = pg.rgb565(255,130,30)   # ADD the sprite (times this colour) to what is under it -> LIGHT; 0/False = off
 ```
 `flash` is the cheap **hit-flash** (pulse 1–3 frames on impact) — a flat solid-colour silhouette.
 `tint` **multiplies** ("colour the source, keep its shading"), so it can only *darken*: tinting a
@@ -259,8 +260,15 @@ it. **To recolour a coloured sprite BRIGHTLY while keeping its shading, don't ti
 Bitmap with a new `palette` array** (a warm raider from a green one, team colours, day/night) — full
 control, no per-pixel cost; or mutate the palette live via `picogame_palette`. `dither` is **fake
 transparency** without alpha (fading enemies, ghosts, fog). Animating `dither` repaints automatically,
-and so does animating the flash/tint *colour* while it stays on (the dirty-rect snapshot tracks the
+and so does animating the flash/tint/add *colour* while it stays on (the dirty-rect snapshot tracks the
 colour) - no `touch()` needed for any blit-effect change.
+
+`add` is **light**: the sprite's pixels, times the colour, are added to the background with per-channel
+saturation. ONE white soft-disc PAL8 bitmap (radial falloff, ~1 KB at 32×32) is every light in a game —
+a torch glow, a muzzle flash, a pool of light under a lantern, a magic aura — each a Sprite with its own
+`add` colour and `scale`, drawn AFTER the layers it lights (add it to the scene last). Animate the colour
+for flicker/decay (a burst: `scale` up while the colour fades to 0 over ~12 frames); `add = 0` turns it
+off. It costs a per-pixel add on the lit area, so keep lights few and small on RP2040 (`demos/picogame_glow.py`).
 
 **`sprite.touch()` after mutating a bitmap in place** — *the dirty-rect won't notice
 pixels you change directly in a Bitmap's backing buffer.* If you write into the buffer you

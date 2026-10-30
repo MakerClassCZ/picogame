@@ -249,10 +249,10 @@ water.touch()                       # tell the renderer the palette changed
 ```
 
 :::caution[One blit slot on device]
-A sprite's `flash`, `tint`, `dither`, and `shadow` effects share **one** blit slot on hardware — setting one clears the others (last-set-wins). The desktop simulator does **not** reproduce this; it shows them as independent. Combine them by sequencing frame-by-frame or using a separate effect layer; always confirm on hardware.
+A sprite's `flash`, `tint`, `dither`, `shadow` and `add` effects share **one** blit slot on hardware — setting one clears the others (last-set-wins). The desktop simulator does **not** reproduce this; it shows them as independent. Combine them by sequencing frame-by-frame or using a separate effect layer; always confirm on hardware.
 :::
 
-Recolour a sprite **brighter / to a new hue** — what `sprite.tint` can't do (multiply only darkens).
+Recolour a sprite **brighter / to a new hue** — what `sprite.tint` can't do (multiply only darkens; `sprite.add` brightens, but as light added over the background, not as a recolour).
 Keep one PAL8 bitmap and give it a warm palette (e.g. a green enemy → a hot amber "elite"):
 
 ```python

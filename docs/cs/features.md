@@ -16,7 +16,7 @@ RAM ve zkratce: uchovávaný celoobrazovkový `Canvas` ≈ 150 KB; `StripDraw` /
 | panel, který se mění zřídka (orámovaný box, ukazatel) | `Canvas` (uchovává `w*h*2` B) | [Kreslicí cesty](/cs/concepts/drawing-paths/) |
 | stavový řádek / HUD / dialog / menu | widgety `picogame_ui` — vyber podle rozhodovací matice | [Kreslicí cesty](/cs/concepts/drawing-paths/) · [Text a UI](/cs/helpers/text-ui/) |
 | rotovat / škálovat sprite za běhu | `Sprite.scale` / `Sprite.angle`; pro mnoho stále rotujících objektů připrav snímky předem | [Sestavování scén](/cs/helpers/building-scenes/) |
-| přebarvit / bliknout / zprůhlednit sprite bez bitmap navíc | blit efekty `flash` / `tint` / `dither` / `shadow` (vždy jeden naráz) | [Reference](../reference.md) |
+| přebarvit / bliknout / zprůhlednit / rozsvítit sprite bez bitmap navíc | blit efekty `flash` / `tint` / `dither` / `shadow` / `add` (vždy jeden naráz) | [Reference](../reference.md) |
 | ostrá otočka o 90° bez blikotání | `transpose` + flipy (všech 8 orientací) | [Reference](../reference.md) |
 | sledovat hráče kamerou | `scene.set_view(ox, oy)` + HUD vrstvy s `fixed=True` | [Herní vzory](/cs/concepts/patterns/) |
 | otřes obrazovky / přechod / plynulá kamera | `picogame_fx` | [Efekty a odezva](/cs/helpers/effects/) |

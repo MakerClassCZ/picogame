@@ -249,10 +249,10 @@ water.touch()                       # řekni rendereru, že se paleta změnila
 ```
 
 :::caution[Na zařízení jeden blit slot]
-Efekty spritu `flash`, `tint`, `dither` a `shadow` sdílejí na hardwaru **jeden** blit slot — nastavením jednoho se ostatní zruší (platí naposledy nastavený). Simulátor na počítači toto chování **nereprodukuje**; zobrazuje je jako nezávislé. Zkombinuj je sekvencí snímek po snímku nebo použij samostatnou vrstvu efektů; vždy ověř na hardwaru.
+Efekty spritu `flash`, `tint`, `dither`, `shadow` a `add` sdílejí na hardwaru **jeden** blit slot — nastavením jednoho se ostatní zruší (platí naposledy nastavený). Simulátor na počítači toto chování **nereprodukuje**; zobrazuje je jako nezávislé. Zkombinuj je sekvencí snímek po snímku nebo použij samostatnou vrstvu efektů; vždy ověř na hardwaru.
 :::
 
-Přebarvení spritu na **jasnější / jiný odstín** — co `sprite.tint` neumí (násobení jen ztmavuje).
+Přebarvení spritu na **jasnější / jiný odstín** — co `sprite.tint` neumí (násobení jen ztmavuje; `sprite.add` zesvětluje, ale jako světlo přičtené k pozadí, ne jako přebarvení).
 Drž jednu PAL8 bitmapu a dej jí teplou paletu (např. zelený nepřítel → žhavě jantarová „elita"):
 
 ```python

@@ -46,6 +46,7 @@ A positioned, animatable instance of a Bitmap.
   - `shadow` — bool; opaque pixels darken the destination (drop-shadow / dim overlay).
   - `flash` — wire-RGB565 colour (or `0`/`None` = off); opaque pixels drawn as that flat colour (hit-flash). Pulse 1–3 frames.
   - `tint` — wire-RGB565 colour (or `0` = off); opaque pixels *multiplied* by it, colouring the sprite while **keeping its shading** (damage-red, freeze-blue, glow).
+  - `add` — wire-RGB565 colour (or `0` = off); opaque pixels multiplied by it are *added* to what is under them, saturating per channel: the sprite is **light**. One white soft-disc bitmap is a torch glow, a muzzle flash or a pool of light in any colour, through `add` and `scale`; draw it after the layers it lights.
   - `dither` — `0` (opaque) .. `16` (invisible); Bayer-stipple translucency, no alpha (ghosts, fog, fade-in/out).
 - `move(x, y)` — set position. · `touch()` — mark dirty after an in-place bitmap/palette edit.
 - `overlaps(other, inset=0) -> bool` · `near(other, r) -> bool` — native collision tests (see **Sprite collision** below).

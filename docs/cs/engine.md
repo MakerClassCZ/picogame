@@ -124,7 +124,7 @@ Obrazový atlas jednoho či více stejně velkých snímků, **libovolné** ší
 Umístěná, animovatelná instance `Bitmap`.
 - Vlastnosti: `x`, `y` (celočíselný pixel; setter přijímá i float), `fx`, `fy`
   (sub-pixelová float pozice), `frame`, `visible`, `flip_x`, `flip_y`, `transpose`,
-  `data`, `bitmap`, `scale`, `angle`, `shadow`, `flash`, `tint`, `dither`.
+  `data`, `bitmap`, `scale`, `angle`, `shadow`, `flash`, `tint`, `dither`, `add`.
 - `move(x, y)` — nastaví pozici (přijímá int nebo float).
 - `overlaps(other, inset=0) -> bool` / `near(other, r) -> bool` — nativní testy
   kolizí (zohledňují anchor/scale/rotaci, bez alokací). `overlaps` je inkluzivní
@@ -140,12 +140,16 @@ Umístěná, animovatelná instance `Bitmap`.
 - `shadow` — když je `True`, neprůhledné pixely sprite cíl **ztmaví**
   místo vykreslení své barvy (vržené stíny: posunutá silueta pod
   sprite; nebo ztmavující/vignette overlay). Lze libovolně kombinovat se `scale`/`angle`.
-- Blit efekty `flash`, `tint`, `dither` — levné per-pixel přebarvení/průhlednost,
+- Blit efekty `flash`, `tint`, `dither`, `add` — levné per-pixel přebarvení/průhlednost/světlo,
   vždy jeden naráz (nastavení jednoho ostatní zruší; `0` = vyp), žádná grafika ani
   RAM navíc. `flash = WHITE` obarví neprůhledné pixely plochou barvou (1–3framové
   bliknutí při zásahu); `tint = RED` barvu násobí a **zachovává** stínování
   (osvětlení/zranění/zmrazení; umí jen ztmavit); `dither = 0..16` je Bayer stipple
-  (duch/mlha/rozplynutí, žádná alpha; animuj úroveň pro rozplynutí dovnitř/ven).
+  (duch/mlha/rozplynutí, žádná alpha; animuj úroveň pro rozplynutí dovnitř/ven);
+  `add = ORANGE` sprite vynásobený touto barvou *přičte* k pixelům pod ním se saturací
+  po kanálech — sprite je světlo. Jedna bílá bitmapa měkkého kotouče je záře pochodně,
+  záblesk výstřelu i kaluž na podlaze v libovolné barvě a velikosti (`add` + `scale`);
+  kresli ji až po tom, co osvětluje.
 - `transpose` — když je `True`, prohodí osy X/Y (diagonální zrcadlení); ve spojení
   s `flip_x`/`flip_y` dává všech **8** orientací jako ostrý blit po rychlé cestě
   (scale 1, angle 0). Prohodí se šířka/výška obrysu.

@@ -16,7 +16,7 @@ RAM at a glance: a retained full-screen `Canvas` ≈ 150 KB; `StripDraw` / `Tile
 | a panel that changes rarely (framed box, gauge) | `Canvas` (retained `w*h*2` B) | [Drawing paths](/concepts/drawing-paths/) |
 | a status bar / HUD / dialog / menu | `picogame_ui` widgets — pick by the decision matrix | [Drawing paths](/concepts/drawing-paths/) · [Text & UI](/helpers/text-ui/) |
 | rotate / scale a sprite at runtime | `Sprite.scale` / `Sprite.angle`; bake frames for many always-rotating objects | [Building scenes](/helpers/building-scenes/) |
-| recolour / flash / ghost a sprite without extra bitmaps | blit effects `flash` / `tint` / `dither` / `shadow` (one at a time) | [Reference](reference.md) |
+| recolour / flash / ghost / light a sprite without extra bitmaps | blit effects `flash` / `tint` / `dither` / `shadow` / `add` (one at a time) | [Reference](reference.md) |
 | a crisp 90° turn without shimmer | `transpose` + flips (all 8 orientations) | [Reference](reference.md) |
 | follow the player with a camera | `scene.set_view(ox, oy)` + `fixed=True` HUD layers | [Game patterns](/concepts/patterns/) |
 | screen shake / fade / smooth camera | `picogame_fx` | [Effects & juice](/helpers/effects/) |

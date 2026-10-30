@@ -125,7 +125,7 @@ An image atlas of one or more equal-size frames, **any** width/height.
 A positioned, animatable instance of a `Bitmap`.
 - Properties: `x`, `y` (integer pixel; setter also accepts a float), `fx`, `fy`
   (sub-pixel float position), `frame`, `visible`, `flip_x`, `flip_y`, `transpose`,
-  `data`, `bitmap`, `scale`, `angle`, `shadow`, `flash`, `tint`, `dither`.
+  `data`, `bitmap`, `scale`, `angle`, `shadow`, `flash`, `tint`, `dither`, `add`.
 - `move(x, y)` — set position (accepts int or float).
 - `overlaps(other, inset=0) -> bool` / `near(other, r) -> bool` — native collision
   tests (anchor/scale/rotation aware, zero-allocation). `overlaps` is an inclusive
@@ -141,12 +141,15 @@ A positioned, animatable instance of a `Bitmap`.
 - `shadow` — when `True`, the sprite's opaque pixels **darken** the destination
   instead of drawing their color (drop shadows: an offset silhouette below the
   sprite; or a dim/vignette overlay). Combine with `scale`/`angle` freely.
-- Blit effects `flash`, `tint`, `dither` — cheap per-pixel recolour/translucency,
+- Blit effects `flash`, `tint`, `dither`, `add` — cheap per-pixel recolour/translucency/light,
   one at a time (setting one clears the others; `0` = off), no extra art or RAM.
   `flash = WHITE` paints opaque pixels a flat colour (a 1–3-frame hit blink);
   `tint = RED` multiplies the colour, **keeping** shading (lighting/damage/freeze;
   it can only darken); `dither = 0..16` is a Bayer stipple (ghost/fog/fade, no
-  alpha; animate the level to fade in/out).
+  alpha; animate the level to fade in/out); `add = ORANGE` adds the sprite, times
+  that colour, to the pixels under it with per-channel saturation — the sprite is
+  light. One white soft-disc bitmap is a torch glow, a muzzle flash or a pool on the
+  floor in any colour and size (`add` + `scale`); draw it after what it lights.
 - `transpose` — when `True`, swaps the X/Y axes (a diagonal mirror); combined with
   `flip_x`/`flip_y` it gives all **8** orientations as a crisp fast-path blit
   (scale 1, angle 0). The footprint swaps width/height.
