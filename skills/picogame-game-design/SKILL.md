@@ -20,6 +20,10 @@ first, then mapping it onto the engine.** This file carries the design knowledge
 references only for engine specifics, a genre recipe, or a named technique. Build in the simulator and
 validate with screenshots.
 
+**Not this skill — hand off:** composing music and SFX → `picogame-chiptune-music`; wiring a board,
+`settings.toml`, firmware flags → `picogame-board-setup`; writing docs pages → `edit-picogame-docs`.
+This skill owns the design and the game code.
+
 **How binding are the rules here?** Three levels, used consistently:
 - **MUST** — technical correctness on this platform (`pg.rgb565()`, no full-screen Canvas on RP2040,
   `touch()` after in-place edits, pools instead of per-frame alloc). Breaking these breaks the game.
@@ -137,6 +141,9 @@ say what each touch expresses; the numbers are starting ranges:
 7. **Number pop-ups**, screen flash (1–3 frames white) for big moments.
 Don't over-shake or juice gameplay-critical readability away. `picogame_fx` (Shake/Fade/Tween/Camera)
 + the native blit effects (`flash`/`tint`/`dither`/`shadow`) cover most of this for ~free.
+**Juice is transient, never a new resting state** `[TASTE]`: every touch returns to rest within
+~0.3 s (shake decays, the tint clears, the scale settles); a screen left shaking, tinted or zoomed
+reads as a bug, not as feedback.
 **Safety:** never flash the full screen faster than **3 Hz** (≥10 frames apart @30fps), and watch for
 clustered hit-flashes aggregating past that — it's a seizure risk; prefer localized `sprite.flash`.
 Keep effect intensity in a **named constant at the top of the file** (e.g. `SHAKE = 1.0`) — on
@@ -311,7 +318,9 @@ The device decides what's possible — design within it:
 The smaller, the more likely it's finished and fun.
 - **MVP first**: build the minimum that makes the core loop fun (a vertical slice), then stop and
   feel it before adding. Take a genre's MVP feature set; defer the rest.
-- Cut ruthlessly: if a feature doesn't change how the verb feels or what it's worth, drop it. If the
+- **Triage every feature with three questions** — the default answer under pressure is CUT:
+  does the core loop work without it? (yes → stretch goal, not MVP) · would a player notice it
+  missing? (no → cut) · is it a few dozen lines? (no → defer until the loop is proven). If the
   design doesn't fit (RAM, fun, buttons), **go back and cut** — scope discipline is a feature.
 
 ### 1.10 Assets — cheap first
@@ -368,6 +377,12 @@ self-contained file** — no sibling imports, inline art — per the playground 
 1. **Frame the concept** (§1.0–1.2): who plays, how long, how a run *ends* (win / lose / both), what
    feeling; the one core verb; the loop in one sentence. **1b. Divergence pass** (§1.0b): three
    concepts, one pick, one reason. Fill `templates/design-brief.md`.
+   **1c. Keep/kill criteria, before any code** `[DEFAULT]`: a prototype's output is a decision —
+   keep / kill / refactor — not a product. Write them while nothing is at stake: **KEEP IF** a fresh
+   player does the core verb on purpose within ~30 s unprompted and goes again without being
+   asked; **KILL IF** the verb only feels good once explained, or you catch yourself adding art or
+   levels to avoid admitting it is flat; **REFACTOR** when one variable is plainly off (too slow, a
+   window too tight) — retune, retest. The ≤50-line prototype needs only these two brief lines.
 2. **Read your genre's grammar** → `genre-patterns.md` (read only your genre's § + the header, see Part
    2): its loop, the one-thing-to-get-right, the universal rules. Decide which MVP items *your* concept
    needs and which it replaces; take the essential input(s), not the whole map; turn one variation

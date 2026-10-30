@@ -66,6 +66,15 @@ section as a *form*, not as content.
   buffering, contact i-frames, direction queuing — a few variables each.
   *picogame:* `picogame_input.Timer(frames)` covers coyote and buffer (see
   `techniques.md` §3).
+- **Authored levels: beats first, metrics second, dressing last** (Platformer,
+  Top-Down Adventure, Maze campaigns, Raycaster — endless and score games use the
+  ramp in SKILL.md §1.4 instead). Write the level as 6–10 beats, each with an
+  intensity 1–5 (introduce a mechanic in safety → let them practice → test it
+  under pressure → a breather before the climax), and check the curve is a
+  sawtooth that trends up BEFORE building rooms. Size gaps, drops and corridors
+  in player units from YOUR constants: required jumps ≤ 70 % of the max jump
+  distance, near-max only for optional reward; telegraph one-way drops. Grey
+  tiles until it plays; art last — dressing early hides a flat level.
 
 ---
 

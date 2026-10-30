@@ -133,6 +133,35 @@ per-band x-offset `cam_x * factor`. See `engine-capabilities.md` §4 (`set_view`
 .apply()` gives a smooth-follow camera that composes with `Shake`. Note: a `set_view` change repaints
 everything (no dirty-rect win), so keep screen shakes short — 2–6 frames (§6).
 
+**Dead zone + look-ahead (any scrolling game).** A camera glued to the player bobs with every
+step and jump, and on picogame it also costs a full repaint per frame. Let the player roam a box
+in the middle of the screen before the camera moves at all, and aim ahead of the facing direction
+so the player sees what they run into. *picogame:* keep a target point that the dead zone drags,
+and hand it to `Camera.follow`, whose lerp eases the look-ahead for free (never add the lead as a
+raw offset — it whips on turns):
+
+```python
+cam = picogame_fx.Camera(scene, W, H, lerp=0.18, world_w=MAP_W, world_h=MAP_H)
+DZ_W, DZ_H = 48, 32          # half-size of the box the player roams before the camera moves
+LEAD = 40                    # px ahead of the facing direction (0 for top-down puzzlers)
+tx, ty = player.x, player.y  # the dragged target, kept across frames
+...                          # per frame, after the player has moved and collided:
+dx, dy = player.x - tx, player.y - ty
+if abs(dx) > DZ_W:
+    tx += dx - (DZ_W if dx > 0 else -DZ_W)
+if abs(dy) > DZ_H:
+    ty += dy - (DZ_H if dy > 0 else -DZ_H)
+cam.follow(tx + LEAD * facing, ty).apply(shaker)     # shake rides on top, one set_view
+```
+
+Rules of thumb (30 fps, whole pixels): follow AFTER movement and collision resolve, or the camera
+lags the player by a frame; `world_w/h` clamp the view so the edge of the map, not its centre,
+stops the scroll; a platformer wants a TALL dead zone (jumps must not bob the camera) and a runner
+a narrow one; on a respawn or a room change `cam.follow(x, y, snap=True)` — never let the lerp
+sweep across the level. While the player stays inside the box `set_view` does not change and the
+frame goes back to dirty-rect redraw, which is the cheap case on the device. `Camera` keeps its
+offsets as integers, so nothing shimmers.
+
 **Pseudo-3D — pick by what scales:**
 - **Scanline / strip road (cheap, ~0 RAM).** Draw the ground per render strip from a precomputed
   perspective table `y(z)`; scroll the texture by a phase. Objects scale by distance. *picogame:* a

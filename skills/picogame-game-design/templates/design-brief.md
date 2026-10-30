@@ -12,6 +12,8 @@ or deciding until you can. (Workflow steps 1–4 in SKILL.md.)
 - **Concepts considered (3) and why this one (§1.0b):** <three one-liners; the pick + the reason it beat the other two>
 - **Identity:** <what makes this game NOT the nearest existing one — "It's $GENRE, and also ___" or "It's ___, played through $VERB">
 - **Anti-pillars (what this game is NOT):** <1–2 lines guarding scope & tone>
+- **KEEP IF (decided before coding):** <what a fresh player must do unprompted within ~30 s, and that they go again unasked>
+- **KILL IF:** <the sign the verb is flat — e.g. "only fun once explained", "I'm adding art to rescue it">
 
 ## 2. Genre & grammar
 - **Genre:** <one of genre-patterns.md's sections … or your own § written here (see its header)>
@@ -41,10 +43,19 @@ or deciding until you can. (Workflow steps 1–4 in SKILL.md.)
 
 ## 6. Done when (quality bar)
 - [ ] Fun-proxy (5 items) reported · the 5 human questions handed over — fun itself is NOT claimed
+- [ ] Verdict against KEEP IF / KILL IF stated (keep / kill / refactor), with the observation behind it
 - [ ] Reads at a glance · clean on few buttons
 - [ ] The chosen feedback touches land · fair difficulty
 - [ ] Fits RAM target · uses rgb565()/touch() correctly
 - [ ] Small, commented, starts from picogame_game.setup()
+
+## 7. When a human plays it (optional — the only real test of fun)
+Hand it to ONE person. Do not explain the controls; do not coach; just watch.
+- Within ~30 s: do they do the core verb on purpose? (KEEP IF)
+- When a run ends: do they go again without being asked?
+- Where do they stall, and what do they try first? Fix that before adding anything.
+- Ask what the game is about in one sentence — their answer is the identity test.
+One uncoached player tells you more than an hour of your own play.
 
 ## Device budget (fill BEFORE coding — the design must prove it fits)
 
