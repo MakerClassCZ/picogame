@@ -280,10 +280,13 @@ scene.add(pg.StripDraw(draw, 0, 0, 320, 240))
   layers and under higher ones, like any layer. See `examples/picogame_stripdraw_example.py`, and
   `examples/journey_hw/journey_mono.py` (racer road, intro shapes, RPG dialog box).
 
-### `Particles(capacity, *, size=1, gravity=0.0, fade=False)`
+### `Particles(capacity, *, size=1, gravity=0.0, fade=False, fade_to=0, stretch=0)`
 A pooled particle layer (many small moving dots) drawn as a single Scene layer,
 far cheaper than one `Sprite` per particle. Add it to a `Scene`. With `fade=True`
-each particle dims toward black over its life (sparks/embers/smoke look).
+each particle dims toward black over its life (sparks/embers/smoke look); `fade_to=colour`
+ends the fade at that colour instead (white sparks cooling into red embers, smoke
+dissolving into the background). `stretch=N` draws each particle `N` more times back
+along its velocity: a fast particle is a streak one tick long, a slow one stays a dot.
 - `emit(x, y, count, speed=1, life=30, color=0xFFFF)` — spawn `count` particles at
   (x, y) with random velocity up to `speed` px/tick, living `life` ticks, in a
   wire-order color (use `picogame.rgb565`).

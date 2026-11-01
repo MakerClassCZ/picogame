@@ -63,12 +63,14 @@ A grid of tile indices into a tileset Bitmap (each frame = one tile); a Scene la
 **Breaking change:** replaced `tile(tx, ty[, value])` (firmware after 2026-08-23); old code raises
 `AttributeError`. The firmware is what must be new enough.
 
-### `Particles(capacity, *, size=1, gravity=0.0, fade=False)`
+### `Particles(capacity, *, size=1, gravity=0.0, fade=False, fade_to=0, stretch=0)`
 `gravity` is px/tick² added to vy each tick, clamped to **-128..127.99**; NEGATIVE gravity is legal and makes particles RISE (embers, bubbles). Particle positions are **world** coordinates - `scene.set_view` moves them like any other layer.
 A pooled particle layer (small moving dots) drawn as one Scene layer.
 - `emit(x, y, count, speed=1, life=30, color=0xFFFF)` — burst `count` dots, random velocity ≤ `speed` px/tick, living `life` ticks.
 - `tick()` — advance one step (move, gravity, ageing). Call each frame.
 - `clear()` — remove all.
+- `fade_to` — wire-RGB565 colour the fade ends at (default black = the classic dim); giving it turns `fade` on. White sparks that cool through red into embers: `fade_to=rgb565(120, 10, 0)`; smoke that dissolves: `fade_to=` the background colour.
+- `stretch` — `0` (default) draws dots; `N` draws each particle `N` more times spread back along its velocity, a streak one tick long that shortens as the particle slows. `2`..`4` reads as sparks; `size` 2 and speed above ~4 px/tick leaves gaps between the copies.
 
 ### `Canvas(width, height, *, transparent=None, buffer=None)`
 A RAM RGB565 drawing surface composited as a Scene layer (`width*height*2` bytes). `transparent` makes it a shaped overlay; `buffer` backs it with external memory (e.g. an arena slice). For *animated full-frame* surfaces prefer `StripDraw` (no buffer).

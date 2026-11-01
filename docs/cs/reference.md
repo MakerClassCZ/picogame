@@ -63,12 +63,14 @@ Mřížka indexů do bitmapy tilesetu, kde každý snímek představuje jeden ti
 **Nekompatibilní změna:** nahradily `tile(tx, ty[, value])` (firmware po 23. 8. 2026); starý kód
 spadne na `AttributeError`. Dost nový musí být firmware.
 
-### `Particles(capacity, *, size=1, gravity=0.0, fade=False)`
+### `Particles(capacity, *, size=1, gravity=0.0, fade=False, fade_to=0, stretch=0)`
 `gravity` je px/tick² přičítané k vy každý tick, ořezané na **-128..127.99**; ZÁPORNÁ gravitace je legální a částice pak STOUPAJÍ (jiskry, bubliny). Pozice částic jsou ve **světových** souřadnicích - `scene.set_view` s nimi hýbe jako s každou jinou vrstvou.
 Sdružená částicová vrstva (malé pohyblivé tečky) vykreslená jako jedna vrstva Scene.
 - `emit(x, y, count, speed=1, life=30, color=0xFFFF)` — výbuch `count` teček, náhodná rychlost ≤ `speed` px/tick, žijících `life` ticků.
 - `tick()` — posune o jeden krok pohyb, gravitaci a stárnutí. Volej jednou za snímek.
 - `clear()` — odstraní vše.
+- `fade_to` — barva RGB565 ve wire order, ve které hasnutí končí (výchozí černá = klasické stmívání); zadáním se `fade` zapne. Bílé jiskry chladnoucí přes červenou do uhlíků: `fade_to=rgb565(120, 10, 0)`; kouř, který se rozplyne: `fade_to=` barva pozadí.
+- `stretch` — `0` (výchozí) kreslí tečky; `N` nakreslí každou částici ještě `N`krát rozloženě zpět po její rychlosti, tedy šmouhu dlouhou jeden tick, která se zkracuje, jak částice zpomaluje. `2`..`4` vypadá jako jiskry; při `size` 2 a rychlosti nad ~4 px/tick jsou mezi kopiemi mezery.
 
 ### `Canvas(width, height, *, transparent=None, buffer=None)`
 Kreslicí plocha RGB565 skládaná jako vrstva scény (`width*height*2` bajtů). `transparent` z ní udělá tvarovaný překryv; `buffer` ji podloží externí pamětí, například částí arény. Pro animované plochy přes celý snímek zvaž `StripDraw`, který nedrží vlastní pixelovou plochu.

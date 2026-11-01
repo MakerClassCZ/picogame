@@ -207,7 +207,7 @@ klidový stav inverze musí odpovídat inicializaci panelu. Na PicoPadu nech `no
 
 `pg.Particles` je základní vrstva enginu pro jiskry, exploze, efekt sebrání předmětu nebo prach. Předem vytvoří fond s pevnou kapacitou a během `emit()` ani `tick()` nevytváří nové objekty částic.
 
-- `pg.Particles(capacity, *, size=1, gravity=0.0, fade=False)` - fond až `capacity` bodů o velikosti `size` pixelů. `gravity` je při každém kroku posouvá dolů a `fade=True` je s věkem ztmavuje. `size`/`gravity`/`fade` jsou keyword-only (předávej je jménem).
+- `pg.Particles(capacity, *, size=1, gravity=0.0, fade=False, fade_to=0, stretch=0)` - fond až `capacity` bodů o velikosti `size` pixelů. `gravity` je při každém kroku posouvá dolů a `fade=True` je s věkem ztmavuje, `fade_to=barva` je místo do černé hasne do této barvy (uhlíky, kouř do pozadí); `stretch=N` nakreslí každý bod ještě `N`krát zpět po jeho rychlosti, takže rychlé body jsou šmouhy. Všechny tyto parametry jsou keyword-only (předávej je jménem).
 - `.emit(x, y, count, speed=1, life=30, color=0xFFFF)` - výbuch `count` teček z `(x, y)` s náhodnou rychlostí do `speed` px/tick, každá žije `life` ticků.
 - `.tick()` - posune a zestárne živé tečky; volej jednou za snímek.
 

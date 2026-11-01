@@ -552,7 +552,7 @@ The shipped games ARE the worked references. Public repo: **https://github.com/M
   life, color)` works on both, while `parts.emit(x, y, count, color=FIRE)` raises `TypeError: function
   doesn't take keyword arguments` **only on device**. Call native *methods* positionally ALWAYS — even
   when you're only writing/testing in the sim. (Exception:
-  args declared kw-only in the binding — e.g. the `Particles(cap, size=…, gravity=…, fade=…)`,
+  args declared kw-only in the binding — e.g. the `Particles(cap, size=…, gravity=…, fade=…, fade_to=…, stretch=…)`,
   `Canvas(…, transparent=…, buffer=…)`, `scene.add(item, fixed=True)` constructors/flags — DO require
   keywords on both, and a few methods are explicitly declared kw-capable - `sprite.overlaps(other,
   inset=N)` is one, which is why the examples use it. So: constructor kw-only = keyword; a signature

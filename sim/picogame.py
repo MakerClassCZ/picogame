@@ -619,11 +619,13 @@ class Tilemap:
 
 
 class Particles:
-    def __init__(self, capacity, *, size=1, gravity=0.0, fade=False):
+    def __init__(self, capacity, *, size=1, gravity=0.0, fade=False, fade_to=0, stretch=0):
         self._cap = capacity
         self._size = size
         self._gravity = gravity
-        self._fade = fade
+        self._fade_to = fade_to           # colour the fade ends at (0 = black, the classic dim)
+        self._fade = fade or fade_to != 0
+        self._stretch = stretch           # 0 = dot; N = N more copies back along the velocity
         self._px = []
         self._py = []
         self._vx = []
@@ -673,25 +675,35 @@ class Particles:
         fb = _host.fb
         sz = self._size
         cx0, cy0, cx1, cy1 = clip
+        steps = self._stretch
         for i in range(len(self._px)):
-            x0 = int(self._px[i]) + vx
-            y0 = int(self._py[i]) + vy
             c = self._color[i]
             if self._fade:
-                c = _scale_wire(c, self._life[i], self._life0[i])
-            for yy in range(max(y0, cy0, 0), min(y0 + sz, cy1, _H)):
-                drow = yy * _W
-                for xx in range(max(x0, cx0, 0), min(x0 + sz, cx1, _W)):
-                    fb[drow + xx] = c
+                c = _lerp_wire(c, self._fade_to, self._life[i], self._life0[i])
+            for j in range(steps + 1):        # copy j sits j/steps of one velocity behind the head
+                k = j / steps if steps else 0.0
+                x0 = int(self._px[i] - self._vx[i] * k) + vx
+                y0 = int(self._py[i] - self._vy[i] * k) + vy
+                for yy in range(max(y0, cy0, 0), min(y0 + sz, cy1, _H)):
+                    drow = yy * _W
+                    for xx in range(max(x0, cx0, 0), min(x0 + sz, cx1, _W)):
+                        fb[drow + xx] = c
+
+
+def _lerp_wire(wire, to, num, den):
+    # num/den of `wire`, the rest of `to`, per channel (to=0 -> the classic dim toward black)
+    c = ((wire >> 8) | (wire << 8)) & 0xFFFF
+    t = ((to >> 8) | (to << 8)) & 0xFFFF
+    rem = den - num
+    r = (((c >> 11) & 0x1F) * num + ((t >> 11) & 0x1F) * rem) // den
+    g = (((c >> 5) & 0x3F) * num + ((t >> 5) & 0x3F) * rem) // den
+    b = ((c & 0x1F) * num + (t & 0x1F) * rem) // den
+    out = (r << 11) | (g << 5) | b
+    return ((out >> 8) | (out << 8)) & 0xFFFF
 
 
 def _scale_wire(wire, num, den):
-    c = ((wire >> 8) | (wire << 8)) & 0xFFFF
-    r = ((c >> 11) & 0x1F) * num // den
-    g = ((c >> 5) & 0x3F) * num // den
-    b = (c & 0x1F) * num // den
-    out = (r << 11) | (g << 5) | b
-    return ((out >> 8) | (out << 8)) & 0xFFFF
+    return _lerp_wire(wire, 0, num, den)
 
 
 class _U16Buf:

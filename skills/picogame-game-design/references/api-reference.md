@@ -80,13 +80,15 @@ A grid of tile indices into a tileset Bitmap (each frame = one tile); a Scene la
   gone from the C module. Porting older code: rewrite the calls; if it still raises, the firmware
   is too old (the helpers already call `set_tile`).
 
-### `Particles(capacity, *, size=1, gravity=0.0, fade=False)`
+### `Particles(capacity, *, size=1, gravity=0.0, fade=False, fade_to=0, stretch=0)`
 `fade=True` DIMS each particle's colour as it ages (it does not just remove it), so a spark passes through shades that are in no palette of yours - budget for that when you're matching a signature palette.
 `gravity` is px/tick² added to vy each tick, clamped by the C to **-128..127.99**; NEGATIVE gravity is legal and makes particles RISE (embers, bubbles, smoke). Particle positions are **world** coordinates - `scene.set_view` moves them like any other layer, so emit at world x/y, not screen x/y.
 A pooled particle layer (small moving dots) drawn as one Scene layer. **Limits:** `capacity` 1..4096, `size` 1..8 px.
 - `emit(x, y, count, speed=1, life=30, color=0xFFFF)` — burst `count` dots, random velocity ≤ `speed` px/tick, living `life` ticks. **Limits:** `count` ≥ 0, `speed` **0..127**, `life` 1..65535, `color` 0..0xFFFF (`x`/`y` are unrestricted — off-screen is fine). Anything computed from a delta or a velocity must be clamped BEFORE the call - and in a per-frame emitter write the clamp as `if v < 0: v = 0` / `elif v > 127: v = 127`, not `max(0, min(127, v))` (the builtin form is ~5x slower in a hot loop): a negative `speed` from e.g. `dx = target - source` raises `ValueError` at the moment the effect fires, which in a game means a crash on impact rather than at startup.
 - `tick()` — advance one step (move, gravity, ageing). Call each frame.
 - `clear()` — remove all.
+- `fade_to` — wire-RGB565 colour the fade ends at (default black = the classic dim); giving it turns `fade` on. White sparks that cool through red into embers: `fade_to=rgb565(120, 10, 0)`; smoke that dissolves: `fade_to=` the background colour.
+- `stretch` — `0` (default) draws dots; `N` draws each particle `N` more times spread back along its velocity, a streak one tick long that shortens as the particle slows. `2`..`4` reads as sparks; `size` 2 and speed above ~4 px/tick leaves gaps between the copies.
 
 ### `Canvas(width, height, *, transparent=None, buffer=None)`
 A RAM RGB565 drawing surface composited as a Scene layer (`width*height*2` bytes). `transparent` makes it a shaped overlay; `buffer` backs it with external memory (e.g. an arena slice); it must hold `width*height*2` bytes and start at an EVEN (2-byte aligned) address — a memoryview sliced at an odd byte offset raises. For *animated full-frame* surfaces prefer `StripDraw` (no buffer). **Limits:** `width`/`height` 1..1024; a supplied `buffer` must hold `width*height*2` bytes and have an even length. Drawing calls CLIP — off-surface coordinates are dropped, not an error.

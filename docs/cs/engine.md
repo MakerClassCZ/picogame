@@ -282,10 +282,13 @@ scene.add(pg.StripDraw(draw, 0, 0, 320, 240))
   vrstvy a pod vyšší, jako každá vrstva. Viz `examples/picogame_stripdraw_example.py` a
   `examples/journey_hw/journey_mono.py` (silnice závodu, intro tvary, dialogový box RPG).
 
-### `Particles(capacity, *, size=1, gravity=0.0, fade=False)`
+### `Particles(capacity, *, size=1, gravity=0.0, fade=False, fade_to=0, stretch=0)`
 Sdružená částicová vrstva (mnoho malých pohyblivých teček) vykreslená jako jedna vrstva Scene,
 mnohem levnější než jeden `Sprite` na částici. Přidej ji do `Scene`. S `fade=True`
-každá částice během svého života stmívá k černé (vzhled jisker/uhlíků/kouře).
+každá částice během svého života stmívá k černé (vzhled jisker/uhlíků/kouře); `fade_to=barva`
+hasnutí ukončí v této barvě (bílé jiskry chladnoucí do červených uhlíků, kouř rozplývající
+se do pozadí). `stretch=N` nakreslí každou částici ještě `N`krát zpět po její rychlosti:
+rychlá částice je šmouha dlouhá jeden tick, pomalá zůstane tečkou.
 - `emit(x, y, count, speed=1, life=30, color=0xFFFF)` — vytvoří `count` částic na
   (x, y) s náhodnou rychlostí až `speed` px/tick, žijících `life` ticků, ve
   barvě ve wire order (použij `picogame.rgb565`).

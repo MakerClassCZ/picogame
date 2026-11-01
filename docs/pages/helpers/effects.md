@@ -207,7 +207,7 @@ the resting inversion state must match the panel initialization. On PicoPad, lea
 
 `pg.Particles` is a core engine layer for sparks, explosions, pickup bursts, and dust. It pre-allocates a fixed-capacity pool and does not create new particle objects during `emit()` or `tick()`.
 
-- `pg.Particles(capacity, *, size=1, gravity=0.0, fade=False)` - a pool of up to `capacity` dots, each `size` px. `gravity` pulls them down per tick (0 = free drift); `fade=True` dims a dot as it ages. `size`/`gravity`/`fade` are keyword-only (pass them by name).
+- `pg.Particles(capacity, *, size=1, gravity=0.0, fade=False, fade_to=0, stretch=0)` - a pool of up to `capacity` dots, each `size` px. `gravity` pulls them down per tick (0 = free drift); `fade=True` dims a dot as it ages, `fade_to=colour` fades it to that colour instead of black (embers, smoke into the background); `stretch=N` draws each dot `N` more times back along its velocity, so fast dots are streaks. All of these are keyword-only (pass them by name).
 - `.emit(x, y, count, speed=1, life=30, color=0xFFFF)` - burst `count` dots from `(x, y)` with random velocity up to `speed` px/tick, each living `life` ticks.
 - `.tick()` - age and move the live dots; call once per frame.
 
