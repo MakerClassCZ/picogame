@@ -92,7 +92,7 @@ rng = picogame_rand.Rand(0x1234)
 # Bird stream buffer after the 3 backgrounds load) -> FALSE on a plain RP2040 (2-layer, fits).
 # --- parallax layers ---------------------------------------------------------------------------
 # Each background is a stack of small row-strip files (assets/<name>_NN.bin). With
-# picogame.xip_map the strips blit straight out of flash and cost NO RAM, which is the only reason
+# storage.map_file the strips blit straight out of flash and cost NO RAM, which is the only reason
 # the middle layer can be the ORIGINAL 640x64 art (40 KB) on an RP2040. Without it (older
 # firmware, the simulator, the web playground) the strips are read into RAM instead - ground plus
 # foreground fit, the middle layer does not, so it is dropped and the seam below fills its band.

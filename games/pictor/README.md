@@ -36,7 +36,7 @@ the last seconds farming the swarm or playing safe.
 
 ## How it runs on a small board
 The three parallax layers are 90 KB of pixels — far more than an RP2040 has spare. They ship as
-small row-strip files under `assets/`, and on firmware with `picogame.xip_map()` each strip is
+small row-strip files under `assets/`, and on firmware with `storage.map_file()` each strip is
 blitted **straight out of flash**, so the backgrounds cost no RAM at all and all three layers run,
 middle layer at the original 640×64. On older firmware (or in the simulator) the strips are read
 into RAM instead: ground and foreground fit, the middle layer is dropped, and a scrolling seam

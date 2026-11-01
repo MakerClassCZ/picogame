@@ -1,7 +1,7 @@
 # Row-strip asset loader: a big background lives as N small files (assets/<name>_NN.bin), each a
 # few KB of PAL8 rows, and each becomes one or more Bitmaps. Reach the pixels the cheapest way:
 #
-#   1. picogame.xip_map() maps the file from flash at 0 RAM. It returns one memoryview per
+#   1. storage.map_file() maps the file from flash at 0 RAM. It returns one memoryview per
 #      contiguous flash run. We cut the strip into row bands: rows that sit whole inside a run
 #      blit straight from flash (0 copy); only a row split across a run boundary is copied (one
 #      row, a few hundred bytes). So fragmentation costs ~one row per seam, not the whole strip -
@@ -10,24 +10,26 @@
 #   3. open().read() - a plain read into RAM (the simulator, the playground, a stock firmware).
 
 try:
-    import picogame as _pg
-    XIP = hasattr(_pg, "xip_map")
+    import storage
 except ImportError:
-    XIP = False
+    storage = None
+XIP = False                     # True once a strip mapped from flash (set by the first load)
 
 
 def _load(pg, path, stride, nrows, pal, transp, frames):
     """One strip file -> [(top, Bitmap, buf)] bands covering rows 0..nrows in order. A band of
     whole rows inside one flash run is 0-copy; a row straddling a run boundary is copied (1 row).
     No mapping here (sim, playground, stock fw) -> the whole file read into RAM, one band."""
+    global XIP
     runs = None
-    if XIP:
-        try:
-            runs = _pg.xip_map(path)
-        except OSError:
-            runs = None
-    if runs is None:
-        with open(path, "rb") as f:
+    with open(path, "rb") as f:
+        if storage is not None:
+            try:
+                runs = storage.map_file(f)            # the open file already carries its cluster map
+                XIP = True
+            except (NotImplementedError, OSError):  # this port cannot map, or not this file
+                runs = None
+        if runs is None:
             runs = (memoryview(f.read()),)
 
     def band(buf, top, n):
@@ -130,9 +132,10 @@ def sheet(pg, path, w, h, frames, palette, transparent):
     whole number of frames. Otherwise falls back to picogame_stream.StreamSheet (one frame in RAM,
     re-read on each animation step)."""
     fb = w * h
-    if XIP:
+    if storage is not None:
         try:
-            runs = _pg.xip_map(path)
+            with open(path, "rb") as f:
+                runs = storage.map_file(f)
             if not any(len(r) % fb for r in runs):      # every run is whole frames
                 bms = []
                 for r in runs:
@@ -141,7 +144,7 @@ def sheet(pg, path, w, h, frames, palette, transparent):
                                              palette=palette, frames=1, stride=w,
                                              transparent=transparent))
                 return _XipSheet(bms)
-        except OSError:
+        except (NotImplementedError, OSError):
             pass
     import picogame_stream
     return picogame_stream.StreamSheet(pg, path, w, h, frames, palette, transparent=transparent)
