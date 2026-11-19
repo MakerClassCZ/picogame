@@ -16,6 +16,7 @@ against is the PicoPad.
 | **Adafruit Fruit Jam** | RP2350 | DVI/HDMI output through a RAM framebuffer instead of an SPI panel, TLV320 I2S audio, USB-host gamepad/keyboard. Tested on hardware. |
 | Raspberry Pi Pico / Pico W, Pimoroni PicoSystem | RP2040 | Picked up picogame in stock CircuitPython on current main. The PicoSystem has its own screen and buttons; a bare Pico needs both wired (see below). |
 | Adafruit PyBadge | SAMD51 | 160×128 ST7789 on a 24 MHz bus, shift-register buttons, accelerometer, true-DAC audio. Has the fast DMA display backend and RGB444. |
+| ELECFREAKS Retro Arcade (EF08247) | STM32F401 | Community port ([vegardw/circuitpython](https://github.com/vegardw/circuitpython/tree/elecfreaks-retro-arcade)). It keeps the MakeCode UF2 bootloader, so the CIRCUITPY drive is only 32 KiB; the core helpers are frozen into the firmware ([`frozen/core`](https://github.com/MakerClassCZ/picogame-libs/tree/main/frozen/core)). Buttons map automatically; the accelerometer works as a D-pad with `PICOGAME_TILTPAD = "retro_arcade"`. |
 | PicoPad 2 / other RP2350 boards | RP2350 | Build-only (not yet verified on this hardware). Same layout and a larger heap than the RP2040 builds. |
 | ESP32-S3 boards (e.g. Feather TFT) | ESP32-S3 | Build-only (not yet verified on this hardware). Wire the buttons for your board (see below). |
 | Desktop simulator | your PC | A development tool rather than a hardware target. It runs the same game-facing API but does not reproduce device RAM limits or timing. |
@@ -89,7 +90,7 @@ boards still use drag-and-drop UF2.
 **Screen and sound auto-map** wherever the board firmware exposes them; picogame takes the screen the board provides (`picogame_game.screen()`) and the output picked by `picogame_audioout` (a PWM speaker pin, or an I2S DAC where the board has one), which the onboard-screen handhelds here (PicoSystem, µGame22, µGame S3, Thumby Color, VIDI X) define. So on those the screen lights up with no setup; sound works if the board names a speaker pin (otherwise pass one: `picogame_audio.Audio(pin)`). On an **I2S DAC board (Fruit Jam)** install `adafruit_tlv320` + `adafruit_bus_device`, or it stays silent (picogame sets an audible volume itself; the volume keys only trim it) — see [Audio & music](/helpers/audio/).
 
 **Buttons** map automatically on boards with a picogame profile: **PicoPad, PicoSystem, µGame22,
-µGame S3, and Thumby Color**. **VIDI X** needs separate handling because its D-pad uses an analog
+µGame S3, Thumby Color, and ELECFREAKS Retro Arcade**. **VIDI X** needs separate handling because its D-pad uses an analog
 resistor ladder, and unlisted boards need an explicit map. On a **USB-host board (Fruit Jam)** a USB
 gamepad or keyboard is the input (auto-attached; see [Input & controls](/helpers/input/)). Set a GPIO
 map in `settings.toml` without rebuilding the firmware; `picogame_input.py` contains profiles you can

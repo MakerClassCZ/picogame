@@ -15,6 +15,7 @@ Referenční zařízení, na kterém se všechno ladí a měří, je PicoPad.
 | **Adafruit Fruit Jam** | RP2350 | DVI/HDMI výstup přes framebuffer v RAM místo SPI panelu, I2S audio TLV320, USB host pro gamepad i klávesnici. Ověřeno na hardwaru. |
 | Raspberry Pi Pico / Pico W, Pimoroni PicoSystem | RP2040 | picogame mají v běžném CircuitPythonu z aktuálního mainu. PicoSystem má vlastní displej i tlačítka, holý Pico potřebuje obojí zapojit (viz níž). |
 | Adafruit PyBadge | SAMD51 | 160×128 ST7789 na 24MHz sběrnici, tlačítka přes posuvný registr, akcelerometr, zvuk přes pravý DAC. Má rychlý DMA backend displeje i RGB444. |
+| ELECFREAKS Retro Arcade (EF08247) | STM32F401 | Komunitní port ([vegardw/circuitpython](https://github.com/vegardw/circuitpython/tree/elecfreaks-retro-arcade)). Ponechává UF2 bootloader MakeCode, takže disk CIRCUITPY má jen 32 KiB; základní helpery jsou zmrazené ve firmwaru ([`frozen/core`](https://github.com/MakerClassCZ/picogame-libs/tree/main/frozen/core)). Tlačítka se mapují automaticky; akcelerometr funguje jako D-pad přes `PICOGAME_TILTPAD = "retro_arcade"`. |
 | PicoPad 2 / další desky s RP2350 | RP2350 | Pouze build, na tomto hardwaru zatím neověřené. Stejné rozložení a větší halda než u buildu pro RP2040. |
 | Desky s ESP32-S3 (např. Feather TFT) | ESP32-S3 | Pouze build, na tomto hardwaru zatím neověřené. Tlačítka zapoj podle konkrétní desky. |
 | Desktopový simulátor | tvůj počítač | Vývojový nástroj, ne cílové zařízení. Nabízí stejné API hry, ale nereprodukuje omezení RAM ani časování desky. |
@@ -87,7 +88,7 @@ desky ESP32-**S3** používají běžné kopírování souboru UF2 na připojen�
 **Displej a zvuk se mapují samy** všude, kde je firmware desky vystavuje; picogame vezme obrazovku, kterou deska poskytuje (`picogame_game.screen()`), a výstup vybraný přes `picogame_audioout` (PWM pin reproduktoru, nebo I2S DAC tam, kde ho deska má), což handheldy s vestavěným displejem zde (PicoSystem, µGame22, µGame S3, Thumby Color, VIDI X) definují. Na nich tedy displej naběhne bez nastavování; zvuk funguje, když deska pojmenuje pin reproduktoru (jinak ho předej: `picogame_audio.Audio(pin)`). Na **desce s I2S DAC (Fruit Jam)** nainstaluj `adafruit_tlv320` + `adafruit_bus_device`, jinak zůstane ticho (hlasitost si picogame nastaví samo, volume klíče ji jen dolaďují) — viz [Audio a hudba](/cs/helpers/audio/).
 
 **Tlačítka** se mapují automaticky na deskách s profilem picogame: **PicoPad, PicoSystem,
-µGame22, µGame S3 a Thumby Color**. **VIDI X** potřebuje zvláštní obsluhu, protože jeho D-pad
+µGame22, µGame S3, Thumby Color a ELECFREAKS Retro Arcade**. **VIDI X** potřebuje zvláštní obsluhu, protože jeho D-pad
 používá analogový odporový dělič. Neuvedené desky vyžadují vlastní mapu. Na **desce s USB hostem
 (Fruit Jam)** je vstupem USB gamepad nebo klávesnice (připojí se automaticky; viz
 [Vstup a ovládání](/cs/helpers/input/)). GPIO mapu nastav v `settings.toml` bez nového buildu
