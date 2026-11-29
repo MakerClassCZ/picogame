@@ -64,6 +64,13 @@ class Road:
         half-width; rows narrower than `dash_min_hw` px draw no dashes. band/dash_band =
         world units per road-colour stripe / centre-dash cycle."""
         self.pg = pg
+        try:
+            import picogame3d
+            self._road_edges = picogame3d.road_edges   # CircuitPython 11
+            self._road = picogame3d.road               # road(view, ri0, ...)
+        except ImportError:
+            self._road_edges = pg.road_edges           # 10.3 firmware: view.road(ri0, ...)
+            self._road = None
         self.w = width
         self.horizon = horizon
         # This frame's effective horizon row (horizon + hill pitch) - for overlays that map
@@ -132,7 +139,7 @@ class Road:
         # continuous for any monotone dist
         self._d05 = int((dist % (2.0 * self._band)) * 256.0 / self._band)
         self._d07 = int((dist % (2.0 * self._dash_band)) * 256.0 / self._dash_band)
-        self.pg.road_edges(self.rl, self.rr, self._hw, self.rows,
+        self._road_edges(self.rl, self.rr, self._hw, self.rows,
                            (self.w // 2 - int(lateral_px)) * _Q16, d, self.cfg)
 
     def set_grade(self, grade):
@@ -145,8 +152,12 @@ class Road:
     def draw(self, view, vy):
         """StripDraw callback body: draw this strip's sky + road rows. Grass: the scene
         background (Scene clears each strip to it), or fill the view yourself first."""
-        view.road(vy - self.horizon_now, self._tab, self.rl, self.rr,
-                  self._d05, self._d07, self.colors)
+        if self._road is not None:
+            self._road(view, vy - self.horizon_now, self._tab, self.rl, self.rr,
+                       self._d05, self._d07, self.colors)
+        else:
+            view.road(vy - self.horizon_now, self._tab, self.rl, self.rr,
+                      self._d05, self._d07, self.colors)
 
     # --- gameplay queries (the same curve model the C runs) -----------------
     def curve_at(self, dist):

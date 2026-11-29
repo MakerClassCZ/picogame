@@ -814,7 +814,7 @@ class Canvas:
                 if v is not None:
                     self._data[base + cx] = v
 
-    def mode7(self, texture, horizon, y_off, z, rx0, ry0, rsx, rsy, cam_x, cam_y):
+    def _mode7(self, texture, horizon, y_off, z, rx0, ry0, rsx, rsy, cam_x, cam_y):   # picogame3d.mode7
         # Perspective ground plane (Mode-7). sy is a row WITHIN this surface; the
         # absolute screen row is sy + y_off (0 for a full Canvas, strip y for a
         # StripDraw view). Integer math IDENTICAL to the firmware C: per-row 1/z
@@ -934,7 +934,7 @@ class Canvas:
                 continue
             self.fill_triangle(x0, y0, x1, y1, x2, y2, colors[i])
 
-    def road(self, ri0, tab, rl, rr, d05_q8, d07_q8, colors):
+    def _road(self, ri0, tab, rl, rr, d05_q8, d07_q8, colors):   # picogame3d.road
         # Sim of the native Canvas.road (C: shared-module/picogame/Canvas.c picogame_canvas_road):
         # one racing-road strip, all rows in one call. ri0 = road-table row of THIS surface's row 0
         # (negative rows = sky); tab = int16 rows of {edge_w, dash_hw, wb05_q8, wb07_q8, flags};
@@ -1503,7 +1503,7 @@ def collide(x1, y1, x2, y2, ax1, ay1, ax2=None, ay2=None):
     return x1 <= ax2 and ax1 <= x2 and y1 <= ay2 and ay1 <= y2
 
 
-def raycast(map, mw, mh, posx, posy, lrx, lry, srx, sry, sh, stride, ncols, wcolors, top, bot, col, dist,
+def _raycast(map, mw, mh, posx, posy, lrx, lry, srx, sry, sh, stride, ncols, wcolors, top, bot, col, dist,
             runs=None):
     # Sim implementation of the native picogame.raycast wall-caster (the C DDA primitive on device;
     # like Canvas.mode7, the sim provides the same op in Python). Same 16.16 inputs: pos/leftRay/rayStep
@@ -1584,7 +1584,7 @@ def raycast(map, mw, mh, posx, posy, lrx, lry, srx, sry, sh, stride, ncols, wcol
 
 # The sim renders in float (CPython), so pseudo-3D primitives take the float path; a game reads
 # picogame.FPU to pack its camera/point buffers to match (float here, 16.16 fixed on RP2040).
-FPU = 1
+_FLOAT = 1          # picogame3d.FLOAT: the sim projects in float, like an FPU board
 
 
 # Q15 sine LUT - the SAME 91-entry table as the firmware (pg_sin_q15_quad), so the sim's
@@ -1627,7 +1627,7 @@ def _i32(v):
     return ((v + 0x80000000) & 0xFFFFFFFF) - 0x80000000
 
 
-def road_edges(rl, rr, hw, n, cx0, dist, cfg):
+def _road_edges(rl, rr, hw, n, cx0, dist, cfg):
     """Sim of the native pg.road_edges (C: picogame_road_edges): one racing-road frame's
     curve accumulator + integer edge tables in a single call. rl/rr = int16 outputs for
     Canvas.road, hw = int32 Q16 per-row half-widths, cx0 = Q16 screen centre (incl.
@@ -1661,7 +1661,7 @@ def road_edges(rl, rr, hw, n, cx0, dist, cfg):
         rr[i] = ((v + 0x8000) & 0xFFFF) - 0x8000
 
 
-def project(cam, pts, n, out_sx, out_sy):
+def _project(cam, pts, n, out_sx, out_sy):
     """Sim implementation of the native picogame.project batch projector (C on device: float on an
     FPU board, 16.16 fixed on RP2040). Projects `n` world points to screen; a point behind the near
     plane gets sentinel -32768. cam = ex,ey,ez, rx,rz, ux,uy,uz, fx,fy,fz, focal, cx0, cy0, near."""

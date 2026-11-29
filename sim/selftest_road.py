@@ -20,6 +20,7 @@ from array import array
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import picogame as pg     # noqa: E402
+import picogame3d as pg3d   # noqa: E402
 
 CASES = [
   dict(n=36, cx=-8239984, dist=53711, cfg=[-1181,-1138,1825,8172,12,7,93], hw=[6907427,7214374,10037837,10864456,4768263,432058,11191249,5319420,11176491,12065166,1889173,1052656,7955087,6614690,10329497,2353700,1060659,10660598,8234461,8613272,9311255,926346,4436065,6721100,1209659,6252894,4243749,3833920,3733151,7721842,12327977,4044660,2456643,259270,476525,11790312,], rl=[-318,-318,-357,-365,-267,-197,-357,-264,-349,-359,-200,-184,-286,-262,-316,-192,-169,-313,-273,-277,-285,-155,-207,-240,-154,-229,-197,-190,-187,-247,-316,-189,-164,-130,-133,-305,], rr=[-107,-98,-50,-33,-122,-184,-16,-101,-8,8,-143,-152,-43,-61,-1,-120,-137,11,-22,-14,-1,-127,-71,-35,-117,-38,-68,-73,-73,-11,59,-65,-89,-122,-118,54,]),
@@ -46,7 +47,7 @@ def main():
     for k, c in enumerate(CASES):
         rl = array("h", [0] * c["n"])
         rr = array("h", [0] * c["n"])
-        pg.road_edges(rl, rr, array("i", c["hw"]), c["n"], c["cx"], c["dist"], array("i", c["cfg"]))
+        pg3d.road_edges(rl, rr, array("i", c["hw"]), c["n"], c["cx"], c["dist"], array("i", c["cfg"]))
         if list(rl) != c["rl"] or list(rr) != c["rr"]:
             bad += 1
             rows = [i for i in range(c["n"]) if rl[i] != c["rl"][i] or rr[i] != c["rr"][i]]
@@ -54,7 +55,7 @@ def main():
     badr = 0
     for k, c in enumerate(ROAD):
         cv = pg.Canvas(c["w"], c["h"])
-        cv.road(c["ri0"], array("h", c["tab"]), array("h", c["rl"]), array("h", c["rr"]),
+        pg3d.road(cv, c["ri0"], array("h", c["tab"]), array("h", c["rl"]), array("h", c["rr"]),
                 c["d05"], c["d07"], array("H", c["cols"]))
         x = 2166136261
         for px in cv._data:

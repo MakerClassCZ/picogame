@@ -1,4 +1,5 @@
-# picogame_mode7: drive the C Canvas.mode7 perspective floor (Mode-7) from friendly
+# picogame_mode7: drive the C mode7 perspective floor (picogame3d.mode7; Canvas.mode7 on
+# CircuitPython 10.3) from friendly
 # camera params. Zero engine cost - all the trig is here in Python; the C primitive
 # just does the per-scanline fill. The texture must have power-of-2 width/height;
 # one world unit = one full texture tile.
@@ -8,6 +9,11 @@
 #   ...each frame, into a StripDraw view OR a Canvas:
 #   cam.draw(view, road_tex, x=px, y=py, angle=heading, horizon=90, height=8.0)
 import math
+
+try:
+    import picogame3d as _pg3d       # CircuitPython 11: the perspective functions live here
+except ImportError:
+    _pg3d = None                     # 10.3 firmware: Canvas.mode7
 
 _F = 16
 _ONE = 1 << _F
@@ -49,5 +55,9 @@ class Camera:
             self._q0x, self._q0y = _q16(r0x), _q16(r0y)
             self._qsx, self._qsy = _q16((r1x - r0x) / w), _q16((r1y - r0y) / w)
             self._qcx, self._qcy = _q16(x), _q16(y)
-        canvas.mode7(texture, horizon, y_off, self._qz, self._q0x, self._q0y,
-                     self._qsx, self._qsy, self._qcx, self._qcy)
+        if _pg3d is not None:
+            _pg3d.mode7(canvas, texture, horizon, y_off, self._qz, self._q0x, self._q0y,
+                        self._qsx, self._qsy, self._qcx, self._qcy)
+        else:
+            canvas.mode7(texture, horizon, y_off, self._qz, self._q0x, self._q0y,
+                         self._qsx, self._qsy, self._qcx, self._qcy)

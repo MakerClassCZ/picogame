@@ -41,11 +41,17 @@
 import math
 from array import array
 
-# The per-column DDA is the native engine primitive `picogame.raycast` (C on device, a Python
+# The per-column DDA is the native engine primitive `picogame3d.raycast` (C on device, a Python
 # implementation in the desktop sim's picogame - like Canvas.mode7). This lib is the DRIVER: it does
 # the once-per-frame trig, hands the caster 16.16 ray params, then owns the paint, temporal
 # invalidate, pose-cache and billboards. There is deliberately NO pure-Python DDA fallback here.
 import picogame as _pg
+
+try:
+    import picogame3d as _pg3d
+    _raycast = _pg3d.raycast         # CircuitPython 11
+except ImportError:
+    _raycast = _pg.raycast           # 10.3 firmware
 
 
 class Raycaster:
@@ -170,7 +176,7 @@ class Raycaster:
         planex = -diry * self.fov
         planey = dirx * self.fov
         k = 2.0 * stride / sw                          # camx step per column
-        n = _pg.raycast(self._flat, self.mw, self.mh,
+        n = _raycast(self._flat, self.mw, self.mh,
                         int(px * 65536), int(py * 65536),
                         int((dirx - planex) * 65536), int((diry - planey) * 65536),
                         int(planex * k * 65536), int(planey * k * 65536),

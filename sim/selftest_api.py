@@ -31,15 +31,17 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import board            # noqa: E402  (DISPLAY stub for a Scene instance)
 import picogame as pg   # noqa: E402
 
-# shared-bindings/picogame/*.c ROM tables (methods + properties), branch `picogame`.
+# shared-bindings/picogame/*.c ROM tables (methods + properties): upstream main after the 2D/3D
+# split (#11961) plus the fork's core1 branch (`core1`, `refresh_async`, `vblank`).
 C_MODULE = {
-    "API_LEVEL", "Bitmap", "Canvas", "Display", "FAST_DISPLAY_SUPPORTED", "FPU",
+    "API_LEVEL", "Bitmap", "Canvas", "Display", "FAST_DISPLAY_SUPPORTED",
     "FRAMEBUFFER_SUPPORTED", "Framebuffer", "PAL8", "Particles", "RGB444_SUPPORTED", "RGB565",
     "STRIP_H", "Scene", "Sprite", "StripDraw", "Tilemap", "Triangles", "collide", "core1",
-    "fat_layout", "fat_max_free_run", "fbm1d", "fbm2d", "invert", "picogame", "project",
-    "raycast", "refresh_async", "render", "repack", "rgb565", "road_edges", "value1d",
+    "fbm1d", "fbm2d", "invert", "picogame", "refresh_async", "render", "rgb565", "value1d",
     "value2d", "vblank",
 }
+# shared-bindings/picogame3d/__init__.c: the perspective and 3D functions (CircuitPython 11).
+C3D_MODULE = {"FLOAT", "mode7", "project", "raycast", "road", "road_edges"}
 C_CLASS = {
     "Sprite": {"anchor", "angle", "bitmap", "data", "dither", "flash", "flip_x", "flip_y",
                "frame", "fx", "fy", "move", "near", "overlaps", "scale", "shadow", "tint", "add",
@@ -48,7 +50,7 @@ C_CLASS = {
     "Tilemap": {"cols", "fill", "get_tile", "move", "rows", "set_tile", "x", "y"},
     "Canvas": {"blit", "circle", "clear", "ellipse", "fill_circle", "fill_ellipse", "fill_rect",
                "fill_round_rect", "fill_triangle", "fill_triangles", "frame3d", "height", "line",
-               "lines", "mode7", "move", "pixel", "points", "rect", "ring", "road", "text", "triangle",
+               "lines", "move", "pixel", "points", "rect", "ring", "text", "triangle",
                "vspans", "width", "x", "y"},
     "StripDraw": {"always_dirty", "height", "invalidate", "width", "x", "y"},
     "Particles": {"clear", "emit", "tick"},
@@ -63,17 +65,11 @@ C_CLASS = {
 C_SIG = {
     None: {
         'collide': ['x1', 'y1', 'x2', 'y2', 'ax1', 'ay1', 'ax2', 'ay2'],
-        'fat_layout': ['path'],
-        'fat_max_free_run': ['path'],
         'fbm1d': ['x', '*', 'octaves', 'seed', 'lacunarity', 'gain'],
         'fbm2d': ['x', 'y', '*', 'octaves', 'seed', 'lacunarity', 'gain'],
         'invert': ['display', 'on'],
-        'project': ['cam', 'pts', 'n', 'out_sx', 'out_sy'],
-        'raycast': ['map', 'mw', 'mh', 'posx', 'posy', 'lrx', 'lry', 'srx', 'sry', 'sh', 'stride', 'ncols', 'wcolors', 'top', 'bot', 'col', 'dist', 'runs'],
         'render': ['display', 'layers', 'buffer', 'x0', 'y0', 'x1', 'y1', '*', 'background'],
-        'repack': ['path'],
         'rgb565': ['r', 'g', 'b'],
-        'road_edges': ['rl', 'rr', 'hw', 'n', 'cx0', 'dist', 'cfg'],
         'value1d': ['x', '*', 'seed'],
         'value2d': ['x', 'y', '*', 'seed'],
         'vblank': ['framebuffer'],
@@ -91,12 +87,10 @@ C_SIG = {
         'fill_triangles': ['verts', 'colors', 'n', 'x_off', 'y_off'],
         'frame3d': ['x', 'y', 'w', 'h', 'light', 'dark'],
         'line': ['x0', 'y0', 'x1', 'y1', 'color'],
-        'mode7': ['texture', 'horizon', 'y_off', 'z', 'rx0', 'ry0', 'rsx', 'rsy', 'cam_x', 'cam_y'],
         'move': ['x', 'y'],
         'pixel': ['x', 'y', 'color'],
         'rect': ['x', 'y', 'w', 'h', 'color'],
         'ring': ['cx', 'cy', 'r', 'thickness', 'color'],
-        'road': ['ri0', 'tab', 'rl', 'rr', 'd05_q8', 'd07_q8', 'colors'],
         'text': ['x', 'y', 's', 'fg', 'font', 'bg'],
         'triangle': ['x0', 'y0', 'x1', 'y1', 'x2', 'y2', 'color'],
         'vspans': ['x0s', 'x1s', 'tops', 'bots', 'colors', 'n', 'x_off', 'y_off'],
@@ -123,6 +117,13 @@ C_SIG = {
     'StripDraw': {
         'invalidate': ['x', 'y', 'w', 'h'],
     },
+}
+C3D_SIG = {
+    'mode7': ['canvas', 'texture', 'horizon', 'y_off', 'z', 'rx0', 'ry0', 'rsx', 'rsy', 'cam_x', 'cam_y'],
+    'project': ['cam', 'pts', 'n', 'out_sx', 'out_sy'],
+    'raycast': ['map', 'mw', 'mh', 'posx', 'posy', 'lrx', 'lry', 'srx', 'sry', 'sh', 'stride', 'ncols', 'wcolors', 'top', 'bot', 'col', 'dist', 'runs'],
+    'road': ['canvas', 'ri0', 'tab', 'rl', 'rr', 'd05_q8', 'd07_q8', 'colors'],
+    'road_edges': ['rl', 'rr', 'hw', 'n', 'cx0', 'dist', 'cfg'],
     'Tilemap': {
         'fill': ['value'],
         'get_tile': ['tx', 'ty'],
@@ -136,10 +137,7 @@ DEVICE_ONLY = {
     None: {           # module level
         "refresh_async",     # FAST_DISPLAY async DMA overlap - no DMA to overlap on a PC
         "vblank",            # DVI scanout beam sync (RP2350)
-        "repack",            # device heap defrag
         "core1",             # RP2 second core routing (fork branch)
-        "fat_layout",        # fork/tooling: FAT extent probing
-        "fat_max_free_run",  # -"-
         "picogame",          # firmware self-reference quirk of the module table
         "Framebuffer",       # framebuffer boards (Fruit Jam) - sim drives a BusDisplay stub
         "Display",           # exposed as a TYPE in fw; the sim's stub lives in board.py -- but
@@ -204,6 +202,10 @@ def main():
     mod = {n for n in dir(pg) if not n.startswith("_")}
     bad += check("module", mod, C_MODULE, DEVICE_ONLY[None])
     bad += check_sigs("module", pg, C_SIG[None])
+    import picogame3d as pg3d
+    mod3d = {n for n in dir(pg3d) if not n.startswith("_")}
+    bad += check("picogame3d", mod3d, C3D_MODULE)
+    bad += check_sigs("picogame3d", pg3d, C3D_SIG)
 
     bm = pg.Bitmap(bytearray(8), 2, 2)
     insts = {
