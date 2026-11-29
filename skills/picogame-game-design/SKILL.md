@@ -53,7 +53,7 @@ cheap); a **moving camera** (`set_view`) over a world bigger than the screen + f
 **Canvas** (a retained shape/panel surface), **StripDraw** (0-RAM drawing straight into the frame:
 full-screen animated effects (road, gradient sky, pseudo-3D) AND text/HUD/panels with no buffer —
 `picogame_ui` (HudBar, text boxes) is built on it — plus on-demand panels that repaint only on
-change), **Particles**; native **pseudo-3D** (`Canvas.mode7` perspective floor, `pg.raycast`
+change), **Particles**; native **pseudo-3D** (`picogame3d.mode7` perspective floor, `picogame3d.raycast`
 first-person walls — both 0-RAM in a StripDraw, driven by `picogame_mode7`/`picogame_ray`); helpers
 for input (incl. auto USB gamepad/keyboard), timing, collision, pools, text/HUD, audio, NVM save,
 seeded random, juice (`picogame_fx`); and a **desktop simulator** so you build without hardware.
@@ -359,7 +359,7 @@ Don't load everything up front — pull a file only when a step points to it:
 | File | Pull it for |
 |---|---|
 | `engine-capabilities.md` | **the deep engine reference** — every building block and what it COSTS, the helper libs, idioms with code, the RAM budget, the asset pipeline, the sim loop, the example catalog, footguns. How to MAP a design onto picogame. |
-| `api-reference.md` | **the full API — exact signatures** for the native C engine (`pg.Sprite`, `Scene`, `Canvas`, `Tilemap`, `StripDraw`, `Canvas.mode7`, `pg.raycast`, …) and every helper lib. Read it when you need a precise call signature (the C engine has no `.py` source to grep). |
+| `api-reference.md` | **the full API — exact signatures** for the native C engine (`pg.Sprite`, `Scene`, `Canvas`, `Tilemap`, `StripDraw`, `picogame3d.mode7`, `picogame3d.raycast`, …) and every helper lib. Read it when you need a precise call signature (the C engine has no `.py` source to grep). |
 | `genre-patterns.md` | **genre playbooks** — core loop, the one thing to get right, controls, tuning, pitfalls, MVP. **Read the "Cross-genre rules" header + only your genre's §:** 1 Breakout · 2 Shmup · 3 Asteroids · 4 Platformer · 5 Top-down/RPG · 6 Maze · 7 Puzzle · 8 Racing · 9 Endless/Arcade · 10 Tower defense · 11 Card/roguelite deckbuilder (also management/tycoon) · 12 First-person raycaster/dungeon crawler · 13 Narrative/dialogue adventure. |
 | `debugging.md` | **symptom → first move** triage for typical picogame failures (byte order, stale `.mpy`, `touch()`, pool exhaustion, sim-vs-device gaps, GC churn) + the measurement ladder. Pull the moment something misbehaves — BEFORE guessing. |
 | the repo's `docs/` | **the project's own documentation, in the checkout** — ~40 EN pages (plus Czech translations) including the API reference and `concepts/patterns.md`, whose recipes are executable and tested. Nothing here supersedes it; when the two differ, it wins. |
@@ -390,7 +390,7 @@ self-contained file** — no sibling imports, inline art — per the playground 
 3. **Scope for the device** (§1.8–1.9) + the RAM budget in `engine-capabilities.md`.
 4. **Choose engine blocks** → `engine-capabilities.md`: Sprite (+ `picogame_pool` for many), Tilemap
    for boards, StripDraw for full-frame effects, Canvas for rarely-changing panels, `set_view` camera,
-   `picogame_ui` HUD. For a specific mechanic (**collision/projectiles**, AI, parallax, procedural, ghosts) → `techniques.md`. Collision is the one people re-derive instead of looking up: §5 has the stepped-mover rule (keep the LAST FREE position — that is where anything it spawns goes) and says when `pg.raycast` does and does not apply.
+   `picogame_ui` HUD. For a specific mechanic (**collision/projectiles**, AI, parallax, procedural, ghosts) → `techniques.md`. Collision is the one people re-derive instead of looking up: §5 has the stepped-mover rule (keep the LAST FREE position — that is where anything it spawns goes) and says when `picogame3d.raycast` does and does not apply.
    **Level geometry is DATA — never prose.** The moment a request describes tiles in words ("a ceiling
    just below the HUD", "a wall three quarters of the way up"), stop translating it into coordinates in
    your head: put the map in an **ASCII grid** and show it. `picogame_scene` levels take

@@ -170,14 +170,14 @@ offsets as integers, so nothing shimmers.
   (a receding road at 0 B).
 - **Mode-7 perspective floor (true warp, native C).** Each screen row below the horizon samples one
   distance into a power-of-2 texture, so a flat top-down image becomes a receding ground plane.
-  *picogame:* the engine primitive `Canvas.mode7`, driven by `picogame_mode7.Camera(...).draw(view,
+  *picogame:* the engine primitive `picogame3d.mode7`, driven by `picogame_mode7.Camera(...).draw(view,
   texture, x, y, angle, horizon, height, y_off=vy)` into a `StripDraw` view = **0 RAM**, ~29 fps
   full-screen. Pick this over the scanline road when you want a *textured, steerable* ground (a
   proper track, a flying carpet) rather than a strip road. A **tiling** texture wraps forever (use a
   big `height`); a one-shot circuit image needs a small `height` or the distance repeats.
 - **Raycast walls (first-person corridors, native C).** One DDA ray per screen column finds the
   nearest wall; each column draws as a vertical slice shaded by WHICH AXIS was hit (two-tone; the wall colour has no distance term - the per-column distance is returned for your own fog/falloff). *picogame:*
-  `picogame_ray.Raycaster` driving the native `pg.raycast` (integer 16.16) into a `StripDraw` =
+  `picogame_ray.Raycaster` driving the native `picogame3d.raycast` (integer 16.16) into a `StripDraw` =
   **0 RAM**, **~36 fps uncapped** at stride 1 full-screen (RP2040). Add `.attach(sd)` on an `always_dirty=False` StripDraw for
   temporal repaint (standing still costs ~nothing — ideal for a grid-step dungeon crawler), and
   `.project_sprite()` for depth-tested billboard enemies. Combine with `mode7` if you want a
@@ -283,7 +283,7 @@ while alive:
 ```
 
 (A ray march through the tiles is only needed for an *instant* hit — a zero-flight-time laser or a
-line-of-sight test. Note `pg.raycast` is NOT that function: it is the first-person renderer's
+line-of-sight test. Note `picogame3d.raycast` is NOT that function: it is the first-person renderer's
 per-screen-column DDA, with fixed-point ray params, wall-colour tables and buffer outputs.)
 
 **Grid-locked movement needs no collision math.** Tile-to-tile movement makes "can I move?" a single

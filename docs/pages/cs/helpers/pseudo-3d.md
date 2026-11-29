@@ -1,13 +1,13 @@
 ---
 title: "Pseudo-3D (Mode-7 a raycasting)"
-description: "Fake-3D podlahy a chodby kreslené do bezbufferového StripDraw view - perspektivní podlaha přes C primitivum Canvas.mode7 a Python DDA raycaster."
+description: "Fake-3D podlahy a chodby kreslené do bezbufferového StripDraw view - perspektivní podlaha přes C primitivum picogame3d.mode7 a Python DDA raycaster."
 ---
 
 Dva způsoby, jak z 2D enginu dostat 3D vzhled, oba kreslené do **bezbufferového `StripDraw` view**, takže stojí **nula retained RAM**. `picogame_mode7` dá ubíhající **podlahu** (trať závoďáku, létající koberec); `picogame_ray` dá **stěny a chodby** (dungeon, bludiště). Signatury najdeš v [/cs/reference/](/cs/reference/).
 
 | Co chceš | Sáhni po | Jak to kreslí |
 |---|---|---|
-| Podlahu ubíhající k horizontu | `picogame_mode7.Camera` (řídí C `Canvas.mode7`) | C primitivum, per-scanline - rychlé |
+| Podlahu ubíhající k horizontu | `picogame_mode7.Camera` (řídí C `picogame3d.mode7`) | C primitivum, per-scanline - rychlé |
 | Stěny / first-person chodbu | `picogame_ray.Raycaster` | native DDA caster + temporal repaint |
 
 Obojí kreslí jen řádky pod horizontem a oblohu nechává na tobě; řádky nad horizontem si vyplníš sám (plná barva, gradient nebo [`fx.Sky`](/cs/helpers/effects/)).
@@ -16,7 +16,7 @@ Obojí kreslí jen řádky pod horizontem a oblohu nechává na tobě; řádky n
 
 ![Mode-7 závoďák - silnice ubíhá, rumble pruhy se ženou k tobě](/img/mode7.gif)
 
-**Mode-7 perspektivní podlaha**: každý řádek obrazovky pod horizontem navzorkuje jednu vzdálenost do textury, takže plochý top-down obrázek působí jako podlaha ubíhající k horizontu. Veškerá matematika je v tomto Python helperu; per-scanline vyplnění dělá C engine primitivum `Canvas.mode7`, takže je laciné.
+**Mode-7 perspektivní podlaha**: každý řádek obrazovky pod horizontem navzorkuje jednu vzdálenost do textury, takže plochý top-down obrázek působí jako podlaha ubíhající k horizontu. Veškerá matematika je v tomto Python helperu; per-scanline vyplnění dělá C engine primitivum `picogame3d.mode7`, takže je laciné.
 
 `import picogame_mode7 as m7`
 
@@ -44,14 +44,14 @@ scene.add(pg.StripDraw(ground, 0, 0, W, H))   # 0 retained bajtů
 ```
 
 :::note[Na co pozor]
-Kresli do **`StripDraw` view**, ne do celoobrazovkového `Canvas` - `Canvas` 320×240 má ~150 KB a na RP2040 se nevejde, kdežto `StripDraw` view je 0 retained RAM. Vždy předej `y_off=vy` v callbacku, jinak horizont skončí v každém stripu jinde. Rozměry textury musí být mocniny dvou. Pro nejnižší úroveň kontroly můžeš volat `Canvas.mode7(...)` přímo (10 fixed-point argumentů); helper `Camera` je jen dopočítá z přívětivé pozice.
+Kresli do **`StripDraw` view**, ne do celoobrazovkového `Canvas` - `Canvas` 320×240 má ~150 KB a na RP2040 se nevejde, kdežto `StripDraw` view je 0 retained RAM. Vždy předej `y_off=vy` v callbacku, jinak horizont skončí v každém stripu jinde. Rozměry textury musí být mocniny dvou. Pro nejnižší úroveň kontroly můžeš volat `picogame3d.mode7(...)` přímo (10 fixed-point argumentů); helper `Camera` je jen dopočítá z přívětivé pozice.
 :::
 
 ## picogame_ray
 
 ![First-person raycaster - chodba dungeonu s hloubkově stínovanými stěnami](/img/raycaster.gif)
 
-**Raycaster ve stylu Wolfensteinu**: jeden DDA paprsek na sloupec obrazovky najde nejbližší stěnu a každý sloupec se vykreslí jako vzdáleností stínovaný svislý pruh. Render cesta je plně nativní: engine caster `pg.raycast` (integer 16.16 C na zařízení, Python verze v simu) udělá per-sloupcový DDA A rovnou emituje RLE-sloučené runy stěn; lib dělá trig jednou za snímek a runy maluje jednou dávkou `Canvas.vspans` na strip do `StripDraw` view.
+**Raycaster ve stylu Wolfensteinu**: jeden DDA paprsek na sloupec obrazovky najde nejbližší stěnu a každý sloupec se vykreslí jako vzdáleností stínovaný svislý pruh. Render cesta je plně nativní: engine caster `picogame3d.raycast` (integer 16.16 C na zařízení, Python verze v simu) udělá per-sloupcový DDA A rovnou emituje RLE-sloučené runy stěn; lib dělá trig jednou za snímek a runy maluje jednou dávkou `Canvas.vspans` na strip do `StripDraw` view.
 
 `import picogame_ray`
 
@@ -114,5 +114,5 @@ def frame():
 ```
 
 :::note[Na co pozor]
-Render cesta je **plně nativní** (caster `pg.raycast` emituje sloučené runy stěn; `Canvas.vspans` je maluje - vyžaduje firmware s obojím), takže celoobrazovkový raycaster se stride 1 běží kolem **36 fps uncapped** na RP2040, ploché napříč úhly pohledu a nezávisle na `strip_h`, s nulovými alokacemi za snímek. Python páky navrch: **temporální rendering** - vytvoř `StripDraw` s `always_dirty=False` a zavolej `rc.attach(sd)`; `cast()` pak překreslí jen změněný pás sloupců od minulého snímku a nehybná kamera nic nerecastuje (pose-cache). A **`stride`** (1 = nejostřejší stěny, už ~36 fps; vyšší mění ostrost za ještě větší rezervu). U grazing úhlů občas blafne tenký sloupec („zub", inherentní DDA). `project_sprite` depth-testuje ve **středovém sloupci** spritu, takže billboard se zobrazí nebo schová jako celek - dobré pro jeden sprite, ale nezařízne se z poloviny za hranu stěny.
+Render cesta je **plně nativní** (caster `picogame3d.raycast` emituje sloučené runy stěn; `Canvas.vspans` je maluje - vyžaduje firmware s obojím), takže celoobrazovkový raycaster se stride 1 běží kolem **36 fps uncapped** na RP2040, ploché napříč úhly pohledu a nezávisle na `strip_h`, s nulovými alokacemi za snímek. Python páky navrch: **temporální rendering** - vytvoř `StripDraw` s `always_dirty=False` a zavolej `rc.attach(sd)`; `cast()` pak překreslí jen změněný pás sloupců od minulého snímku a nehybná kamera nic nerecastuje (pose-cache). A **`stride`** (1 = nejostřejší stěny, už ~36 fps; vyšší mění ostrost za ještě větší rezervu). U grazing úhlů občas blafne tenký sloupec („zub", inherentní DDA). `project_sprite` depth-testuje ve **středovém sloupci** spritu, takže billboard se zobrazí nebo schová jako celek - dobré pro jeden sprite, ale nezařízne se z poloviny za hranu stěny.
 :::

@@ -61,7 +61,7 @@ CPU pokaždé, když se oblast překreslí.
 
 ### Pseudo-3D používá tyto vrstvy taky
 
-- **`Canvas.mode7(...)`** vyplní řádky pod horizontem **Mode-7 perspektivní podlahou** textury o
+- **`picogame3d.mode7(...)`** vyplní řádky pod horizontem **Mode-7 perspektivní podlahou** textury o
   rozměrech mocniny dvou — kresli ji do **`StripDraw` view** pro celoobrazovkovou podlahu za **0
   uchovaných bajtů** (helper `picogame_mode7.Camera` dopočítá její fixed-point argumenty z pozice kamery).
 - **`picogame_ray.Raycaster`** staví first-person stěny stejně — DDA cast na sloupec, každá stěna

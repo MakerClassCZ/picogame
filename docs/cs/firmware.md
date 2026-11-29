@@ -104,7 +104,7 @@ verzí CircuitPythonu a zapnutými moduly.
 | `CIRCUITPY_PICOGAME_RGB444` | `0` | deska oznámí podporu 12bitového RGB444 (COLMOD) přes `picogame.RGB444_SUPPORTED`, aby hra zapnula `Display(rgb444=True)` jen tam, kde to pomáhá. Obě desky PicoPad i PyBadge mají `1` (schopnost je přeložená dovnitř); jestli ji hra použije, se rozhoduje za běhu — `picogame_game.setup(rgb444=…)`, nebo `PICOGAME_RGB444` v `settings.toml` jako výchozí hodnota pro danou krabičku. Změřeno jako výhra na obou (PicoPad i 24MHz sběrnice PyBadge). |
 | `CIRCUITPY_PICOGAME_FRAMEBUFFER` | `0` | backend s celoobrazovkovým framebufferem v RAM pro platformy s vlastním obrazovým výstupem (RP2350 DVI/HSTX, desktopový simulátor a WASM playground) místo SPI stripů |
 
-Mapování souboru z flashe pro 0-copy přístup už není flag picogame: staré `pg.xip_map(path)`
+Mapování souboru z flashe pro 0-copy přístup už není flag picogame: staré volání `xip_map(path)` v picogame
 nahradilo `storage.map_file(file)`, které bere **otevřený soubor** a míří do upstreamu místo do
 enginu.
 

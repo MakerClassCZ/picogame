@@ -107,7 +107,7 @@ CircuitPython version and enabled modules.
 | `CIRCUITPY_PICOGAME_RGB444` | `0` | board declares its panel supports 12-bit RGB444 (COLMOD), exposed as `picogame.RGB444_SUPPORTED` so a game can enable `Display(rgb444=True)` only where it helps. Both PicoPad boards and the PyBadge set it to `1` (the capability IS compiled in); whether a game uses it is a runtime choice — `picogame_game.setup(rgb444=…)`, or `PICOGAME_RGB444` in `settings.toml` as the per-device default. Measured a win on both (PicoPad and the PyBadge's 24 MHz bus). |
 | `CIRCUITPY_PICOGAME_FRAMEBUFFER` | `0` | full-frame RAM-framebuffer backend for scanout platforms (RP2350 DVI/HSTX, the desktop sim, the WASM playground) instead of an SPI strip bus |
 
-Mapping a flash file for 0-copy access is no longer a picogame flag: the old `pg.xip_map(path)`
+Mapping a flash file for 0-copy access is no longer a picogame flag: the old `xip_map(path)` picogame call
 was replaced by `storage.map_file(file)`, which takes an **open file object** and is proposed
 upstream rather than built into the engine.
 

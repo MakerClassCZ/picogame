@@ -15,6 +15,14 @@ changes that need action from you in one place.
 
 Newest first. Everything else on this page is additive.
 
+- **Firmware on CircuitPython 11 (main since 2026-11-25)** — the perspective and 3D
+  functions moved into a `picogame3d` module (adafruit/circuitpython#11961): `Canvas.mode7` and
+  `Canvas.road` are `picogame3d.mode7(canvas, …)` and `picogame3d.road(canvas, …)`, `pg.project`,
+  `pg.raycast` and `pg.road_edges` are `picogame3d.*`, and `pg.FPU` is `picogame3d.FLOAT`. The
+  10.3 release keeps the old names. Helper libs 0.3.5 call whichever the firmware has; a game that
+  called the primitives directly needs the new names on CP 11 (or `try: import picogame3d`).
+- **Firmware on CircuitPython 11** — the fork-only `xip_map` is gone; `storage.map_file(file)` (#11363) is the
+  upstream form, and the simulator has shipped it since 0.3.2.
 - **0.3.1 (2026-09-19)** — `picogame_game.setup()` with no `rgb444` argument now asks
   `settings.toml` instead of the firmware: it turns RGB444 on only where `PICOGAME_RGB444 = 1` is
   set *and* the controller can do it. The default used to be plain off, and `"auto"` (which still
@@ -37,6 +45,30 @@ Newest first. Everything else on this page is additive.
   list as `layers` (`Display.render()` keeps `sprites`); `StripDraw.invalidate()` with a
   partial rectangle raises `ValueError`; `Scene`'s strip buffers default to `None`
   (framebuffer boards no longer pass two explicit `None`s).
+
+## 2026-09-22 → 11-29 · libs 0.3.2 → 0.3.5
+
+**Light, embers and a split engine.** Sprites can be light now: `sprite.add = colour` adds the
+sprite to what is under it, so one white soft-disc bitmap is every torch, muzzle flash and pool of
+light in a scene. Particles cool through a colour and streak with their speed. Upstream, the
+engine's 3D half moved into its own `picogame3d` module ahead of CircuitPython 11, and the helper
+libs learned to run on both the 10.3 release and main.
+
+- **Firmware** — `Sprite.add` (additive blit, +72 B) and `Particles(fade_to=, stretch=)` (+312 B)
+  are in upstream main (#11964); both fit the existing structs, no RAM change. `picogame3d`
+  (#11961) holds `mode7`, `road`, `road_edges`, `raycast`, `project` and `FLOAT`; `mode7` and
+  `road` take the canvas as their first argument. `storage.map_file` reads a file straight from
+  flash (#11363) and a CIRCUITPY `.mpy` can be imported in place without copying it to the heap.
+- **Libs** — 0.3.3 adds `frozen/core`, the helper set boards freeze into firmware; 0.3.4 adds the
+  Elecfreaks Retro Arcade input preset (a community PR); 0.3.5 makes `picogame_mode7`,
+  `picogame_ray` and `picogame_road` call `picogame3d` where it exists. `Particles.emit` is
+  positional-only on the device and the simulator now rejects keywords the same way.
+- **Simulator** — `picogame3d` is a module in the sim too, with the API guard checking its surface
+  and signatures; `sprite.add`, `fade_to` and `stretch` render like the firmware.
+- **Docs & skill** — reference, engine and effects pages for the new effects (EN + CS); the 3D
+  functions documented under `picogame3d` with the 10.3 names noted; the skill's design workflow
+  gained a keep/kill decision after each prototype and a playtest protocol, and lists the new
+  effects with a light recipe.
 
 ## 2026-09-07 → 09-21 · libs 0.3.1 → 0.3.2
 
@@ -68,7 +100,7 @@ was measured on the hardware, not read off a datasheet.
   An eyedropper, a way to remove a level and a tile-region tool arrived; `Save` keeps the name
   of the file you opened, with `Save as…` behind a split button. One tab owns the autosave
   slot, so two open tabs can no longer overwrite each other.
-- **Simulator** — the flash mapper is `storage.map_file` now, not `pg.xip_map`, matching the
+- **Simulator** — the flash mapper is `storage.map_file` now, not the fork's `xip_map`, matching the
   binding proposed upstream; the simulator ships a `storage` stand-in with the device's shape.
 - **Docs & skill** — the board-setup skill dials display orientation with MADCTL and tests it
   through picogame, and names the two orientation keys as two phases of one job rather than two

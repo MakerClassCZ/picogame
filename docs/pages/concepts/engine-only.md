@@ -14,8 +14,9 @@ The C module (`import picogame as pg`) exports the engine:
 
 - **Types:** `Scene`, `Sprite`, `Bitmap`, `Tilemap`, `Canvas`, `StripDraw`, `Particles`, `Triangles`,
   `Display`, `Framebuffer`.
-- **Functions:** `render`, `collide`, `raycast`, `project`, `road_edges`, `value2d` / `fbm2d` noise,
-  `rgb565`, ROMFS streaming. Two more exist only in fork builds: `vblank` (RP2350 DVI) and
+- **Functions:** `render`, `collide`, `value2d` / `fbm2d` noise, `rgb565`, ROMFS streaming; the
+  perspective and 3D functions (`mode7`, `road`, `road_edges`, `raycast`, `project`) are the
+  `picogame3d` module in CircuitPython 11 (on 10.3 they hang off `picogame` and `Canvas`). Two more exist only in fork builds: `vblank` (RP2350 DVI) and
   `refresh_async` (behind an opt-in make flag) — guard them with `hasattr` if you use them.
 
 That is every compute-heavy, distinctive capability - sprites with runtime scale/rotation and blit

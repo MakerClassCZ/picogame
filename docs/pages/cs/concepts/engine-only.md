@@ -14,7 +14,8 @@ C modul (`import picogame as pg`) exportuje engine:
 
 - **Typy:** `Scene`, `Sprite`, `Bitmap`, `Tilemap`, `Canvas`, `StripDraw`, `Particles`, `Triangles`,
   `Display`, `Framebuffer`.
-- **Funkce:** `render`, `collide`, `raycast`, `project`, `road_edges`, `value2d` / `fbm2d` šum,
+- **Funkce:** `render`, `collide`, `value2d` / `fbm2d` šum; perspektivní a 3D funkce (`mode7`, `road`,
+  `road_edges`, `raycast`, `project`) jsou v CircuitPythonu 11 modul `picogame3d` (v 10.3 visí na `picogame` a `Canvas`),
   `rgb565`, ROMFS streaming. Další dvě existují jen ve forkových buildech: `vblank` (DVI na RP2350)
   a `refresh_async` (za opt-in make flagem) — pokud je použiješ, ošetři je přes `hasattr`.
 

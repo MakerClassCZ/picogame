@@ -703,7 +703,7 @@ draw-order idiom carries over).
 
 **The road renderer — `picogame_road.Road` (device-proven on picobike: 15 → 39 fps over the
 Python loop):** the per-scanline Python road is the genre's classic wall; the wrapper drives the
-native `pg.road_edges` + `Canvas.road` pair from human units and owns every fixed-point table:
+native `picogame3d.road_edges` + `picogame3d.road` pair from human units and owns every fixed-point table:
 
 - `Road(pg, W, H, horizon, colors, curves=((period_wu, swing_px), ...), hill_amp=...)` — curve
   periods in world units, swing in pixels of lateral bend (periods are pow2-rounded internally:
@@ -725,7 +725,7 @@ Python from your own per-segment curvature table — and budget for it: ~8–10 
 RP2040 (measured on picobike before the C pair), a quarter of a 30 fps budget. Decide BEFORE
 designing the track; the TRACK DESIGN paragraph above assumes the authored-segment model.
 
-The raw pair (`pg.road_edges` + `Canvas.road`) is for a custom road look only — its full calling
+The raw pair (`picogame3d.road_edges` + `picogame3d.road`) is for a custom road look only — its full calling
 contract (row order, tables, typecodes, the phase-wrap rule) lives in
 `docs/pages/helpers/pseudo-3d.md` and the API reference. The simulator implements the pair
 bit-identically to the firmware (golden-tested), so build and screenshot the road in the sim like
@@ -993,7 +993,7 @@ and approach speed, not HP sponges.
 - Have enemies **announce the attack by growing** — the player must have time to
   react before they arrive (see SKILL.md §1.4, ~250 ms reaction threshold).
 
-**PITFALLS** — Don't write your own DDA in Python — the native `pg.raycast` (via
+**PITFALLS** — Don't write your own DDA in Python — the native `picogame3d.raycast` (via
 `picogame_ray`) is an order of magnitude faster; only the desktop sim has a
 Python version. With temporal redraw, create the StripDraw with
 `always_dirty=False` and call `rc.attach(sd)` — otherwise a full-screen redraw

@@ -61,7 +61,7 @@ uses CPU whenever the region repaints.
 
 ### Pseudo-3D rides on these too
 
-- **`Canvas.mode7(...)`** fills the rows below a horizon with a **Mode-7 perspective floor** of a
+- **`picogame3d.mode7(...)`** fills the rows below a horizon with a **Mode-7 perspective floor** of a
   power-of-2 texture — draw it into a **`StripDraw` view** for a full-screen ground plane at **0
   retained RAM** (the `picogame_mode7.Camera` helper computes its fixed-point args from a camera pose).
 - **`picogame_ray.Raycaster`** builds first-person walls the same way — a DDA cast per column, each
