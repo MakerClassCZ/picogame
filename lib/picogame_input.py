@@ -7,7 +7,7 @@
 #   2. settings.toml on CIRCUITPY - `PICOGAME_BUTTONS = "UP=GP2 DOWN=GP3 A=GP12 ..."` (no reflash;
 #      this is how a bare/custom Pico with your own wiring remaps everything), `PICOGAME_PULL="up"`
 #   3. a built-in profile selected by `board.board_id` (PicoPad etc. -> zero config)
-#   4. fallback to PICOPAD
+#   4. fallback to the PicoPad's profile
 # Absent buttons (a board without shoulders) simply never fire; query with `btns.has(btns.L1)`.
 #
 #   btns = picogame_input.Buttons()                      # auto profile by board
@@ -16,8 +16,9 @@
 #       if btns.is_pressed(btns.LEFT): ...
 #       if btns.just_pressed(btns.A): ...                 # rising edge
 #
-# A profile is a sequence of (pin, bit): `pin` is a board attribute NAME (looked up on `board`, or
-# resolved via microcontroller.pin for a bare "GPn") or an actual pin object. Missing pins skipped.
+# A profile is a string as in settings.toml ("UP=GP2 A=SW_A ...") or a sequence of (pin, bit):
+# `pin` is a board attribute NAME (looked up on `board`, or resolved via microcontroller.pin for a
+# bare "GPn") or an actual pin object. Missing pins skipped.
 
 import board
 import os
@@ -44,40 +45,25 @@ ALL = (1 << _NBITS) - 1
 NAMES = {"UP": UP, "DOWN": DOWN, "LEFT": LEFT, "RIGHT": RIGHT, "A": A, "B": B, "X": X, "Y": Y,
          "L1": L1, "L2": L2, "R1": R1, "R2": R2, "START": START, "SELECT": SELECT}
 
-# Built-in per-board profiles (active-low + a pull). A profile is a sequence of
-# (board-attribute-name, button-bit): the name is looked up on `board` (or microcontroller.pin
-# for a bare 'GPn') -- so each entry below doubles as a worked example of the format you'd pass
-# as Buttons(profile=...) or write into settings.toml on a board we don't list yet.
-PICOPAD = (                                   # PicoPad: face buttons on board.SW_*
-    ("SW_UP", UP), ("SW_DOWN", DOWN), ("SW_LEFT", LEFT), ("SW_RIGHT", RIGHT),
-    ("SW_A", A), ("SW_B", B), ("SW_X", X), ("SW_Y", Y),
-)
-# uGame-style boards (Radomir Dopieralski): D-pad + face buttons O / X / Z.
-# Logical A = the primary-action "O" button; B = "X"; the third "Z" -> logical X.
-UGAME = (
-    ("BUTTON_UP", UP), ("BUTTON_DOWN", DOWN), ("BUTTON_LEFT", LEFT), ("BUTTON_RIGHT", RIGHT),
-    ("BUTTON_O", A), ("BUTTON_X", B), ("BUTTON_Z", X),
-)
-THUMBY_COLOR = (                              # D-pad + A/B + two bumpers (->X/Y) + menu (->START)
-    ("BUTTON_UP", UP), ("BUTTON_DOWN", DOWN), ("BUTTON_LEFT", LEFT), ("BUTTON_RIGHT", RIGHT),
-    ("BUTTON_A", A), ("BUTTON_B", B),
-    ("BUTTON_BUMPER_LEFT", X), ("BUTTON_BUMPER_RIGHT", Y), ("BUTTON_MENU", START),
-)
-RETRO_ARCADE = (                              # D-pad + A/B + menu (->START)
-    ("BUTTON_UP", UP), ("BUTTON_DOWN", DOWN), ("BUTTON_LEFT", LEFT), ("BUTTON_RIGHT", RIGHT),
-    ("BUTTON_A", A), ("BUTTON_B", B),
-    ("BUTTON_MENU", START),
-)
-PROFILES = {                                  # add new boards here, keyed by board.board_id
-    "pajenicko_picopad_game": PICOPAD,
-    "pimoroni_picosystem": PICOPAD,           # exposes the same board.SW_* names as the PicoPad
-    "ugame22": UGAME,
-    "deshipu_ugame_s3": UGAME,
-    "tinycircuits_thumby_color": THUMBY_COLOR,
-    "elecfreaks_retro_arcade": RETRO_ARCADE,
-    # VIDI X (vidi_x): the D-pad is an analog ladder -- board.BTN_L_R / BTN_UP_DOWN are one ADC pin
-    # per axis, which the digital (pin -> button) model can't decode -> no built-in profile.
-}
+# Built-in per-board profiles (active-low + a pull): one line per board, "board_id ...: NAME=PIN ...",
+# the part after ":" in the same text as settings.toml PICOGAME_BUTTONS. The first line is also the
+# fallback for boards not listed. Add a board as a line; the text is kept, and only the board's line
+# becomes (pin, bit) pairs. uGame: logical A = "O", B = "X", X = "Z". Thumby: bumpers -> X/Y.
+# VIDI X (vidi_x): the D-pad is an analog ladder (one ADC pin per axis), which the digital
+# pin -> button model can't decode -> no built-in profile.
+_BOARDS = """pajenicko_picopad_game pimoroni_picosystem: UP=SW_UP DOWN=SW_DOWN LEFT=SW_LEFT RIGHT=SW_RIGHT A=SW_A B=SW_B X=SW_X Y=SW_Y
+ugame22 deshipu_ugame_s3: UP=BUTTON_UP DOWN=BUTTON_DOWN LEFT=BUTTON_LEFT RIGHT=BUTTON_RIGHT A=BUTTON_O B=BUTTON_X X=BUTTON_Z
+tinycircuits_thumby_color: UP=BUTTON_UP DOWN=BUTTON_DOWN LEFT=BUTTON_LEFT RIGHT=BUTTON_RIGHT A=BUTTON_A B=BUTTON_B X=BUTTON_BUMPER_LEFT Y=BUTTON_BUMPER_RIGHT START=BUTTON_MENU
+elecfreaks_retro_arcade: UP=BUTTON_UP DOWN=BUTTON_DOWN LEFT=BUTTON_LEFT RIGHT=BUTTON_RIGHT A=BUTTON_A B=BUTTON_B START=BUTTON_MENU"""
+
+
+def _board_profile(board_id):
+    lines = _BOARDS.split("\n")
+    for ln in lines:
+        ids, prof = ln.split(":")
+        if board_id in ids.split():
+            return _parse(prof)
+    return _parse(lines[0].split(":")[1])
 
 
 def _resolve_pin(name_or_obj):
@@ -98,11 +84,9 @@ def _resolve_pin(name_or_obj):
     return pin
 
 
-def _profile_from_settings():
-    """Build a profile from settings.toml `PICOGAME_BUTTONS = "UP=GP2 A=GP12 ..."`, or None if unset."""
-    s = os.getenv("PICOGAME_BUTTONS")
-    if not s:
-        return None
+def _parse(s):
+    """'UP=GP2 A=SW_A ...' (NAME=PIN, the PICOGAME_BUTTONS format) -> [(pin, bit), ...].
+    Unknown button names are skipped."""
     prof = []
     for tok in s.replace(",", " ").split():
         if "=" in tok:
@@ -110,7 +94,13 @@ def _profile_from_settings():
             m = NAMES.get(nm.strip().upper())
             if m:
                 prof.append((pin.strip(), m))
-    return prof or None
+    return prof
+
+
+def _profile_from_settings():
+    """Build a profile from settings.toml `PICOGAME_BUTTONS = "UP=GP2 A=GP12 ..."`, or None if unset."""
+    s = os.getenv("PICOGAME_BUTTONS")
+    return (_parse(s) or None) if s else None
 
 
 def _matrix_from_settings():
@@ -240,7 +230,9 @@ class Buttons:
         # build, wrap pins in the separate `adafruit_debouncer` upstream. prefer_keypad=False forces
         # polling.
         if profile is None:                              # resolve: settings.toml -> board_id -> PicoPad
-            profile = _profile_from_settings() or PROFILES.get(getattr(board, "board_id", None), PICOPAD)
+            profile = _profile_from_settings() or _board_profile(getattr(board, "board_id", None))
+        if isinstance(profile, str):                     # "UP=SW_UP A=SW_A ..." like settings.toml
+            profile = _parse(profile)
         if pull is None:
             p = os.getenv("PICOGAME_PULL")
             pull = digitalio.Pull.DOWN if (p and p.lower() == "down") else digitalio.Pull.UP
