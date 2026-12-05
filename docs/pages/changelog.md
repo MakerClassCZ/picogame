@@ -15,6 +15,10 @@ changes that need action from you in one place.
 
 Newest first. Everything else on this page is additive.
 
+- **0.3.6 (2026-12-05)** — `picogame_input` no longer exports `PICOPAD`, `UGAME`,
+  `THUMBY_COLOR`, `RETRO_ARCADE` and `PROFILES`. The board presets are text now and only the
+  running board's line is built, which saves about 1 KB of RAM. A custom layout is a string in
+  the `PICOGAME_BUTTONS` format: `Buttons(profile="UP=GP2 A=GP12")`.
 - **Firmware on CircuitPython 11 (main since 2026-11-25)** — the perspective and 3D
   functions moved into a `picogame3d` module (adafruit/circuitpython#11961): `Canvas.mode7` and
   `Canvas.road` are `picogame3d.mode7(canvas, …)` and `picogame3d.road(canvas, …)`, `pg.project`,
